@@ -179,19 +179,51 @@ function speaker(word,langCode,description){const b=el('button','sound-btn','▶
 function vocabList(groups){const scroll=el('div','vocab-scroll');for(const [title,words] of groups){scroll.append(el('div','group-label',title));
  for(const [foreign,ru] of words){const row=el('div','vocab-row');const w=el('span','vocab-word',foreign);w.lang=lang;row.append(w,el('span','vocab-meaning',ru),speaker(foreign,locale()));scroll.append(row)}}
  return scroll}
-let cardProgress={};try{cardProgress=JSON.parse(localStorage.getItem('lingua-es-lesson1-cards-v1')||'{}')||{}}catch(e){}
-let cardIndex=0;
+const firstSpanishMnemonics={"ser":"СЭР остаётся сэром, где бы он ни был. Ser — быть кем-то.","estar":"ЭСТАфетная палочка находится на стаРте. Через минуту окажется в другом месте.","tener":"ТЕННИСист имеет целую сумку ракеток.","querer":"КЕРосин закончился, а я хочу ещё. Представь, как просишь канистру керосина.","poder":"ПОДнять огромную гирю может силач.","ir":"ИРа идёт на работу, ИРа едет домой.","venir":"ВЕНя приходит к ИРе в гости.","hacer":"АС мастер делает всё на заказ.","hablar":"Представь болтуна, который говорит «бла-бла» с утра до вечера.","escuchar":"ЭСКУчающий человек в наушниках слушает музыку.","ver":"ВЕРю своим глазам: я вижу.","mirar":"МИРа смотрит на себя в зеркале.","comprar":"КОМПьютер на РАспродаже: покупаю его.","vivir":"ВИВат жизни! Человек живёт и празднует каждый день.","trabajar":"ТРАктор БАХает в поле: тракторист работает.","estudiar":"СТУДент учится в университете.","aprender":"Apprentice по-английски — ученик. Представь ученика, изучающего ремесло.","necesitar":"НЕСИ сюда то, в чём я нуждаюсь.","persona":"ПЕРСОНА — отдельный человек.","hombre":"ОМБРЕ — мужчина с волосами, окрашенными в технике омбре. H не читается.","mujer":"МУЖ в удивлении смотрит на женщину. Представь женщину рядом с мужем.","niño":"НИНЬО — имя мальчика из воображаемого мультфильма.","niña":"НИНА — маленькая девочка. Ñ произносится мягко: нь.","amigo":"АМИГО — друг, который зовёт тебя на кофе.","amiga":"АМИГА — подруга, которая ждёт тебя в кафе.","familia":"ФАМИЛИЯ у всей семьи одна.","madre":"МАДонна держит ребёнка: мать.","padre":"ПАДРЕ — отец, как обращение к священнику.","hermano":"ЭРМАН — брат по имени Герман. H не читается.","hermana":"ЭРМАНА — сестра воображаемого Германа.","casa":"КАСА: дом, где в семейной кассе лежат деньги.","ciudad":"СЬЮ дадут ключи от огромного города.","calle":"КАЛЬка с планом длинной улицы.","parque":"ПАРК, в котором гуляют.","tienda":"ТЕНТ над входом в магазин, под которым стоят товары.","trabajo":"ТРАктор БАХает: тяжёлая работа в поле.","día":"ДИАфрагма фотоаппарата открывается на ярком дневном свету.","noche":"НОЧЬ: noche звучит почти как русское слово.","mañana":"МАНЯ просыпается утром от будильника.","tarde":"ТАРелку с ДЕсертом подают во второй половине дня.","tiempo":"ТЕМП музыки отмеряет время.","dinero":"ДИНозавр Ест РОзовые банкноты: деньги.","bueno":"БУЭНО: представь вкусную булочку, которую пробуешь и говоришь «хорошая!»","malo":"МАЛО денег — плохая ситуация.","grande":"ГРАНДиозный дворец: большой.","pequeño":"ПЕКИНес — маленькая собака.","nuevo":"НОВый телефон только что достали из коробки.","viejo":"ВЕХа истории: старый памятник, покрытый мхом.","bonito":"БОНя в красивом наряде.","feo":"ФЕ! — морщишься, увидев что-то некрасивое.","fácil":"ФАСИЛитатор облегчает сложную задачу; fácil — лёгкий.","difícil":"DIFFICULT в английском: трудный.","caro":"КАРета из золота — очень дорогая.","barato":"БАР с акцией: всё дёшево.","hoy":"ОЙ! Сегодня же встреча! H не читается.","ayer":"А Я ВЧЕРА уже была здесь. Представь вчерашнюю страницу календаря.","ahora":"А УРА, прямо сейчас! H не читается.","aquí":"А КИдай сюда, вот здесь корзина.","allí":"АЛИ живёт там, на другом берегу.","siempre":"СЕМь дней в неделю без исключений: всегда."};
+const FIRST_CARD_KEY='lingua-es-lesson1-cards-v1', FIRST_CARD_INDEX='lingua-es-lesson1-card-index-v1';
+let cardProgress=Object.create(null),cardIndex=0,cardReviewOnly=false;
+try{
+ const stored=JSON.parse(localStorage.getItem(FIRST_CARD_KEY)||'{}');
+ if(stored&&typeof stored==='object'&&!Array.isArray(stored)){
+  for(const [word,status] of Object.entries(stored))if(Object.prototype.hasOwnProperty.call(firstSpanishMnemonics,word)&&['known','review'].includes(status))cardProgress[word]=status;
+ }
+ const index=Number(localStorage.getItem(FIRST_CARD_INDEX)||0);if(Number.isInteger(index)&&index>=0)cardIndex=index;
+}catch(e){}
+function saveFirstCards(){
+ try{localStorage.setItem(FIRST_CARD_KEY,JSON.stringify(cardProgress));localStorage.setItem(FIRST_CARD_INDEX,String(cardIndex))}catch(e){elid('status').textContent='Не удалось сохранить карточки.'}
+}
+function firstCardWords(d){return [...d.verbs,...d.nouns,...d.adjectives,...d.adverbs]}
+function firstCardDeck(d,reviewOnly){const all=firstCardWords(d);return reviewOnly?all.filter(([word])=>cardProgress[word]==='review'):all}
+function updateFirstCard(word,status){
+ if(!Object.prototype.hasOwnProperty.call(firstSpanishMnemonics,word)||!['known','review'].includes(status))return;
+ cardProgress[word]=status;saveFirstCards();
+}
+function moveFirstCard(delta,length){
+ if(length>0)cardIndex=(cardIndex+delta+length)%length;else cardIndex=0;saveFirstCards();
+}
 function renderFirstCards(d){
- const all=[...d.verbs,...d.nouns,...d.adjectives,...d.adverbs];const [word,ru]=all[cardIndex];
- sectionHeading('Урок 1 · Слова и ассоциации',String(cardIndex+1)+' / '+all.length);
- root.append(el('p','lead','Выучено: '+all.filter(w=>cardProgress[w[0]]==='known').length+' / '+all.length));
- const panel=el('div','panel');panel.append(el('h1','',word),el('p','lead',ru),speaker(word,'es-ES'));
- panel.append(el('p','note','Иллюстрация пока не добавлена.'));
+ const all=firstCardWords(d);let deck=firstCardDeck(d,cardReviewOnly);
+ if(!deck.length){cardReviewOnly=false;deck=all;cardIndex=0}
+ if(!Number.isInteger(cardIndex)||cardIndex<0||cardIndex>=deck.length)cardIndex=0;
+ const [word,ru]=deck[cardIndex];
+ sectionHeading('Урок 1 · Слова и ассоциации',String(cardIndex+1)+' / '+deck.length);
+ const known=all.filter(([w])=>cardProgress[w]==='known').length,review=all.filter(([w])=>cardProgress[w]==='review').length;
+ root.append(el('p','lead','Выучено: '+known+' / '+all.length+' · Повторить: '+review));
+ const panel=el('div','panel'),heading=el('h1','',word);heading.lang='es';panel.append(heading,el('p','lead',ru),speaker(word,'es-ES'));
+ const association=el('div','helper-strip');association.append(el('span','helper-title','Ассоциация для запоминания'),el('span','',firstSpanishMnemonics[word]));panel.append(association);
+ if(cardProgress[word])panel.append(el('p','note',cardProgress[word]==='known'?'Отмечено: знаю. Можно изменить.':'Отмечено: повторить.'));
  const row=el('div','controls');
- for(const [label,status] of [['Знаю','known'],['Повторить','review']])row.append(button(label,()=>{cardProgress[word]=status;try{localStorage.setItem('lingua-es-lesson1-cards-v1',JSON.stringify(cardProgress))}catch(e){}cardIndex=(cardIndex+1)%all.length;render()}));
+ for(const [label,status] of [['Знаю','known'],['Повторить','review']])row.append(button(label,()=>{
+  updateFirstCard(word,status);
+  if(cardReviewOnly&&status==='known'){const left=firstCardDeck(d,true).length;if(left===0){cardReviewOnly=false;cardIndex=0}else cardIndex%=left;saveFirstCards()}
+  else moveFirstCard(1,deck.length);
+  render();
+ }));
  panel.append(row);root.append(panel);
- const nav=el('div','controls');nav.append(button('← Назад',()=>{cardIndex=(cardIndex+all.length-1)%all.length;render()}),button('Далее →',()=>{cardIndex=(cardIndex+1)%all.length;render()}));root.append(nav);
- root.append(button('К предложениям →',()=>setPhase('practice'),'primary'));
+ const nav=el('div','controls');nav.append(button('← Назад',()=>{moveFirstCard(-1,deck.length);render()}),button('Далее →',()=>{moveFirstCard(1,deck.length);render()}));root.append(nav);
+ if(review||cardReviewOnly)root.append(button(cardReviewOnly?'Все слова':'Только на повторение ('+review+')',()=>{cardReviewOnly=!cardReviewOnly;cardIndex=0;saveFirstCards();render()},'minilink'));
+ root.append(button('К спряжению '+d.focus+' →',()=>setPhase('forms'),'primary'));
+ root.append(button('К предложениям →',()=>setPhase('practice'),'minilink'));
 }
 function renderWords(){const d=cur();if(lang==='es'&&idx===0){renderFirstCards(d);return}sectionHeading('Урок '+(idx+1)+' · знакомимся со словами','30 слов');root.append(el('h1','','Слова урока'));root.append(el('p','lead','10 существительных, 10 прилагательных, 10 глаголов. Слушай слова по значку справа.'));const card=el('div','panel');
  card.append(vocabList([['Существительные · 10',d.nouns],['Прилагательные · 10',d.adjectives],['Глаголы · 10',d.verbs]]));root.append(card);
@@ -642,7 +674,7 @@ elid('mode-words').addEventListener('click',()=>{toggleOral(false);setPhase('wor
 elid('mode-write').addEventListener('click',()=>{toggleOral(false);setPhase('practice')});
 elid('mode-speak').addEventListener('click',()=>toggleOral(true));
 
-window.LinguaPreviewQA={curriculum,spanishNumbers,spanishColors,openReference,state:()=>saved,assess,ensureActive,check,next,count,setPhase,switchLesson,MAX,renderDialogue,showQuickReference,pendingVoiceCount,offerVoiceMistake,confirmVoiceProposal,checkVoiceReview,nextVoiceReview,startVoiceReview,deleteVoiceReview};
+window.LinguaPreviewQA={curriculum,spanishNumbers,spanishColors,openReference,firstSpanishMnemonics,firstCardWords,firstCardDeck,updateFirstCard,moveFirstCard,state:()=>saved,assess,ensureActive,check,next,count,setPhase,switchLesson,MAX,renderDialogue,showQuickReference,pendingVoiceCount,offerVoiceMistake,confirmVoiceProposal,checkVoiceReview,nextVoiceReview,startVoiceReview,deleteVoiceReview};
 persist();render();
 
 </script></body></html>
