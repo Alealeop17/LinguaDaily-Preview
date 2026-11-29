@@ -105,3 +105,42 @@ test("red conjugation error explains the exact correct English form", () => {
  assert.equal(r.kind,"error");
  assert.match(r.why,/she.*wants.*want/);
 });
+
+
+test("lesson one has a mnemonic for every approved Spanish word", () => {
+ const data = JSON.parse(script.match(/const curriculum=(.+);/)[1]);
+ const mnemonics = JSON.parse(script.match(/const firstSpanishMnemonics=(.+);/)[1]);
+ const lesson = data.es[0];
+ const words = [...lesson.verbs,...lesson.nouns,...lesson.adjectives,...lesson.adverbs].map(([w])=>w);
+ assert.equal(words.length,60);
+ assert.equal(Object.keys(mnemonics).length,60);
+ for(const word of words) assert.ok(mnemonics[word]?.length>10, word);
+});
+function mnemonicHarness(seed={}){
+ const memory=new Map(Object.entries(seed));
+ const start=script.indexOf("const firstSpanishMnemonics=");
+ const end=script.indexOf("function renderFirstCards",start);
+ assert.ok(start>=0 && end>start);
+ const localStorage={getItem:k=>memory.get(k)??null,setItem:(k,v)=>memory.set(k,v)};
+ const api=new Script(script.slice(start,end)+"\n({firstCardDeck,updateFirstCard,moveFirstCard,getIndex:()=>cardIndex,getReview:()=>cardReviewOnly});").runInNewContext({localStorage,elid:()=>({})});
+ return {api,memory};
+}
+test("card review keeps prior statuses and excludes known words",()=>{
+ const {api}=mnemonicHarness({"lingua-es-lesson1-cards-v1":JSON.stringify({ser:"known",estar:"review",tener:"invalid"})});
+ const lesson={verbs:[["ser",""],["estar",""],["tener",""]],nouns:[],adjectives:[],adverbs:[]};
+ assert.equal(api.firstCardDeck(lesson,true).length,1);
+ assert.equal(api.firstCardDeck(lesson,true)[0][0],"estar");
+ api.updateFirstCard("estar","known");
+ assert.equal(api.firstCardDeck(lesson,true).length,0);
+ api.updateFirstCard("ser","review");
+ assert.equal(api.firstCardDeck(lesson,true)[0][0],"ser");
+});
+test("card navigation wraps and restores progress from storage",()=>{
+ const {api,memory}=mnemonicHarness({"lingua-es-lesson1-card-index-v1":"0","lingua-es-lesson1-card-review-v1":"true"});
+ assert.equal(api.getReview(),true);
+ api.moveFirstCard(-1,60);
+ assert.equal(api.getIndex(),59);
+ assert.equal(memory.get("lingua-es-lesson1-card-index-v1"),"59");
+ api.moveFirstCard(1,60);
+ assert.equal(api.getIndex(),0);
+});
