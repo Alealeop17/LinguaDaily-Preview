@@ -8,6 +8,7 @@
   },
   "scripts": {
     "start": "node api/server.mjs",
-    "test": "node --test api/server.test.mjs api/frontend.test.mjs api/browser.test.mjs"
+    "test": "node --test api/server.test.mjs api/frontend.test.mjs api/browser.test.mjs",
+    "build:static": "node api/build-static.mjs"
   }
 }
