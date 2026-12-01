@@ -2118,6 +2118,456 @@
           "We want to read a useful book and study English.",
           "",
           ""
+        ],
+        [
+          "Я хочу пить кофе.",
+          "I want to drink coffee.",
+          "",
+          ""
+        ],
+        [
+          "Она хочет пить кофе.",
+          "She wants to drink coffee.",
+          "",
+          ""
+        ],
+        [
+          "Мы хотим пить кофе.",
+          "We want to drink coffee.",
+          "",
+          ""
+        ],
+        [
+          "Ты хочешь купить полезную книгу.",
+          "You want to buy a useful book.",
+          "",
+          ""
+        ],
+        [
+          "Он хочет купить полезную книгу.",
+          "He wants to buy a useful book.",
+          "",
+          ""
+        ],
+        [
+          "Они хотят купить полезную книгу.",
+          "They want to buy a useful book.",
+          "",
+          ""
+        ],
+        [
+          "Она хочет изучать английский.",
+          "She wants to learn English.",
+          "",
+          ""
+        ],
+        [
+          "Мы хотим изучать английский.",
+          "We want to learn English.",
+          "",
+          ""
+        ],
+        [
+          "Я хочу изучать английский.",
+          "I want to learn English.",
+          "",
+          ""
+        ],
+        [
+          "Он хочет говорить по-английски.",
+          "He wants to speak English.",
+          "",
+          ""
+        ],
+        [
+          "Они хотят говорить по-английски.",
+          "They want to speak English.",
+          "",
+          ""
+        ],
+        [
+          "Ты хочешь говорить по-английски.",
+          "You want to speak English.",
+          "",
+          ""
+        ],
+        [
+          "Мы хотим работать и учиться.",
+          "We want to work and study.",
+          "",
+          ""
+        ],
+        [
+          "Я хочу работать и учиться.",
+          "I want to work and study.",
+          "",
+          ""
+        ],
+        [
+          "Она хочет работать и учиться.",
+          "She wants to work and study.",
+          "",
+          ""
+        ],
+        [
+          "Они хотят жить в большом доме.",
+          "They want to live in a big house.",
+          "",
+          ""
+        ],
+        [
+          "Ты хочешь жить в большом доме.",
+          "You want to live in a big house.",
+          "",
+          ""
+        ],
+        [
+          "Он хочет жить в большом доме.",
+          "He wants to live in a big house.",
+          "",
+          ""
+        ],
+        [
+          "Я хочу читать интересную книгу.",
+          "I want to read an interesting book.",
+          "",
+          ""
+        ],
+        [
+          "Она хочет читать интересную книгу.",
+          "She wants to read an interesting book.",
+          "",
+          ""
+        ],
+        [
+          "Мы хотим читать интересную книгу.",
+          "We want to read an interesting book.",
+          "",
+          ""
+        ],
+        [
+          "Ты хочешь пить воду.",
+          "You want to drink water.",
+          "",
+          ""
+        ],
+        [
+          "Он хочет пить воду.",
+          "He wants to drink water.",
+          "",
+          ""
+        ],
+        [
+          "Они хотят пить воду.",
+          "They want to drink water.",
+          "",
+          ""
+        ],
+        [
+          "Она хочет есть хлеб.",
+          "She wants to eat bread.",
+          "",
+          ""
+        ],
+        [
+          "Мы хотим есть хлеб.",
+          "We want to eat bread.",
+          "",
+          ""
+        ],
+        [
+          "Я хочу есть хлеб.",
+          "I want to eat bread.",
+          "",
+          ""
+        ],
+        [
+          "Он хочет купить большой дом.",
+          "He wants to buy a big house.",
+          "",
+          ""
+        ],
+        [
+          "Они хотят купить большой дом.",
+          "They want to buy a big house.",
+          "",
+          ""
+        ],
+        [
+          "Ты хочешь купить большой дом.",
+          "You want to buy a big house.",
+          "",
+          ""
+        ],
+        [
+          "Мы хотим читать и учиться.",
+          "We want to read and study.",
+          "",
+          ""
+        ],
+        [
+          "Я хочу читать и учиться.",
+          "I want to read and study.",
+          "",
+          ""
+        ],
+        [
+          "Она хочет читать и учиться.",
+          "She wants to read and study.",
+          "",
+          ""
+        ],
+        [
+          "Они хотят учить английский и говорить по-английски.",
+          "They want to learn English and speak English.",
+          "",
+          ""
+        ],
+        [
+          "Ты хочешь учить английский и говорить по-английски.",
+          "You want to learn English and speak English.",
+          "",
+          ""
+        ],
+        [
+          "Он хочет учить английский и говорить по-английски.",
+          "He wants to learn English and speak English.",
+          "",
+          ""
+        ],
+        [
+          "Я хочу пить кофе и читать книгу.",
+          "I want to drink coffee and read a book.",
+          "",
+          ""
+        ],
+        [
+          "Она хочет пить кофе и читать книгу.",
+          "She wants to drink coffee and read a book.",
+          "",
+          ""
+        ],
+        [
+          "Мы хотим пить кофе и читать книгу.",
+          "We want to drink coffee and read a book.",
+          "",
+          ""
+        ],
+        [
+          "Ты хочешь работать, чтобы купить дом.",
+          "You want to work to buy a house.",
+          "",
+          ""
+        ],
+        [
+          "Он хочет работать, чтобы купить дом.",
+          "He wants to work to buy a house.",
+          "",
+          ""
+        ],
+        [
+          "Они хотят работать, чтобы купить дом.",
+          "They want to work to buy a house.",
+          "",
+          ""
+        ],
+        [
+          "Она хочет учиться, чтобы говорить по-английски.",
+          "She wants to study to speak English.",
+          "",
+          ""
+        ],
+        [
+          "Мы хотим учиться, чтобы говорить по-английски.",
+          "We want to study to speak English.",
+          "",
+          ""
+        ],
+        [
+          "Я хочу учиться, чтобы говорить по-английски.",
+          "I want to study to speak English.",
+          "",
+          ""
+        ],
+        [
+          "Он хочет интересную работу.",
+          "He wants an interesting job.",
+          "",
+          ""
+        ],
+        [
+          "Они хотят интересную работу.",
+          "They want an interesting job.",
+          "",
+          ""
+        ],
+        [
+          "Ты хочешь интересную работу.",
+          "You want an interesting job.",
+          "",
+          ""
+        ],
+        [
+          "Мы хотим свободное время.",
+          "We want free time.",
+          "",
+          ""
+        ],
+        [
+          "Я хочу свободное время.",
+          "I want free time.",
+          "",
+          ""
+        ],
+        [
+          "Она хочет свободное время.",
+          "She wants free time.",
+          "",
+          ""
+        ],
+        [
+          "Они хотят большой дом.",
+          "They want a big house.",
+          "",
+          ""
+        ],
+        [
+          "Ты хочешь большой дом.",
+          "You want a big house.",
+          "",
+          ""
+        ],
+        [
+          "Он хочет большой дом.",
+          "He wants a big house.",
+          "",
+          ""
+        ],
+        [
+          "Я хочу полезную книгу по английскому.",
+          "I want a useful English book.",
+          "",
+          ""
+        ],
+        [
+          "Она хочет полезную книгу по английскому.",
+          "She wants a useful English book.",
+          "",
+          ""
+        ],
+        [
+          "Мы хотим полезную книгу по английскому.",
+          "We want a useful English book.",
+          "",
+          ""
+        ],
+        [
+          "Ты хочешь горячий кофе.",
+          "You want hot coffee.",
+          "",
+          ""
+        ],
+        [
+          "Он хочет горячий кофе.",
+          "He wants hot coffee.",
+          "",
+          ""
+        ],
+        [
+          "Они хотят горячий кофе.",
+          "They want hot coffee.",
+          "",
+          ""
+        ],
+        [
+          "Она хочет приятную музыку.",
+          "She wants pleasant music.",
+          "",
+          ""
+        ],
+        [
+          "Мы хотим приятную музыку.",
+          "We want pleasant music.",
+          "",
+          ""
+        ],
+        [
+          "Я хочу приятную музыку.",
+          "I want pleasant music.",
+          "",
+          ""
+        ],
+        [
+          "Он хочет интересный урок.",
+          "He wants an interesting class.",
+          "",
+          ""
+        ],
+        [
+          "Они хотят интересный урок.",
+          "They want an interesting class.",
+          "",
+          ""
+        ],
+        [
+          "Ты хочешь интересный урок.",
+          "You want an interesting class.",
+          "",
+          ""
+        ],
+        [
+          "Мы хотим лёгкую работу.",
+          "We want an easy job.",
+          "",
+          ""
+        ],
+        [
+          "Я хочу лёгкую работу.",
+          "I want an easy job.",
+          "",
+          ""
+        ],
+        [
+          "Она хочет лёгкую работу.",
+          "She wants an easy job.",
+          "",
+          ""
+        ],
+        [
+          "Они хотят важную книгу.",
+          "They want an important book.",
+          "",
+          ""
+        ],
+        [
+          "Ты хочешь важную книгу.",
+          "You want an important book.",
+          "",
+          ""
+        ],
+        [
+          "Он хочет важную книгу.",
+          "He wants an important book.",
+          "",
+          ""
+        ],
+        [
+          "Я хочу отличный урок английского.",
+          "I want an excellent English class.",
+          "",
+          ""
+        ],
+        [
+          "Она хочет отличный урок английского.",
+          "She wants an excellent English class.",
+          "",
+          ""
+        ],
+        [
+          "Мы хотим отличный урок английского.",
+          "We want an excellent English class.",
+          "",
+          ""
         ]
       ]
     },
@@ -2445,6 +2895,450 @@
         [
           "Мне нужно приготовить обычную еду и принести её в офис.",
           "I have to make normal food and bring food to the office.",
+          "",
+          ""
+        ],
+        [
+          "У меня есть большая машина.",
+          "I have a big car.",
+          "",
+          ""
+        ],
+        [
+          "У неё есть большая машина.",
+          "She has a big car.",
+          "",
+          ""
+        ],
+        [
+          "У нас есть большая машина.",
+          "We have a big car.",
+          "",
+          ""
+        ],
+        [
+          "У тебя есть достаточно денег на дом.",
+          "You have enough money for a house.",
+          "",
+          ""
+        ],
+        [
+          "У него есть достаточно денег на дом.",
+          "He has enough money for a house.",
+          "",
+          ""
+        ],
+        [
+          "У них есть достаточно денег на дом.",
+          "They have enough money for a house.",
+          "",
+          ""
+        ],
+        [
+          "У неё есть добрый друг.",
+          "She has a kind friend.",
+          "",
+          ""
+        ],
+        [
+          "У нас есть добрый друг.",
+          "We have a kind friend.",
+          "",
+          ""
+        ],
+        [
+          "У меня есть добрый друг.",
+          "I have a kind friend.",
+          "",
+          ""
+        ],
+        [
+          "У него есть свободное время для английского.",
+          "He has free time for English.",
+          "",
+          ""
+        ],
+        [
+          "У них есть свободное время для английского.",
+          "They have free time for English.",
+          "",
+          ""
+        ],
+        [
+          "У тебя есть свободное время для английского.",
+          "You have free time for English.",
+          "",
+          ""
+        ],
+        [
+          "У нас есть билет на поезд.",
+          "We have a train ticket.",
+          "",
+          ""
+        ],
+        [
+          "У меня есть билет на поезд.",
+          "I have a train ticket.",
+          "",
+          ""
+        ],
+        [
+          "У неё есть билет на поезд.",
+          "She has a train ticket.",
+          "",
+          ""
+        ],
+        [
+          "У них есть обычная работа в офисе.",
+          "They have a normal job in an office.",
+          "",
+          ""
+        ],
+        [
+          "У тебя есть обычная работа в офисе.",
+          "You have a normal job in an office.",
+          "",
+          ""
+        ],
+        [
+          "У него есть обычная работа в офисе.",
+          "He has a normal job in an office.",
+          "",
+          ""
+        ],
+        [
+          "У меня есть интересная книга.",
+          "I have an interesting book.",
+          "",
+          ""
+        ],
+        [
+          "У неё есть интересная книга.",
+          "She has an interesting book.",
+          "",
+          ""
+        ],
+        [
+          "У нас есть интересная книга.",
+          "We have an interesting book.",
+          "",
+          ""
+        ],
+        [
+          "У тебя есть особенная работа.",
+          "You have a special job.",
+          "",
+          ""
+        ],
+        [
+          "У него есть особенная работа.",
+          "He has a special job.",
+          "",
+          ""
+        ],
+        [
+          "У них есть особенная работа.",
+          "They have a special job.",
+          "",
+          ""
+        ],
+        [
+          "У неё есть огромный дом.",
+          "She has an enormous house.",
+          "",
+          ""
+        ],
+        [
+          "У нас есть огромный дом.",
+          "We have an enormous house.",
+          "",
+          ""
+        ],
+        [
+          "У меня есть огромный дом.",
+          "I have an enormous house.",
+          "",
+          ""
+        ],
+        [
+          "У него есть достаточно еды и воды.",
+          "He has enough food and water.",
+          "",
+          ""
+        ],
+        [
+          "У них есть достаточно еды и воды.",
+          "They have enough food and water.",
+          "",
+          ""
+        ],
+        [
+          "У тебя есть достаточно еды и воды.",
+          "You have enough food and water.",
+          "",
+          ""
+        ],
+        [
+          "У нас есть безопасная машина.",
+          "We have a safe car.",
+          "",
+          ""
+        ],
+        [
+          "У меня есть безопасная машина.",
+          "I have a safe car.",
+          "",
+          ""
+        ],
+        [
+          "У неё есть безопасная машина.",
+          "She has a safe car.",
+          "",
+          ""
+        ],
+        [
+          "У них есть простая работа.",
+          "They have a simple job.",
+          "",
+          ""
+        ],
+        [
+          "У тебя есть простая работа.",
+          "You have a simple job.",
+          "",
+          ""
+        ],
+        [
+          "У него есть простая работа.",
+          "He has a simple job.",
+          "",
+          ""
+        ],
+        [
+          "Мне нужно пойти в школу.",
+          "I have to go to school.",
+          "",
+          ""
+        ],
+        [
+          "Ей нужно пойти в школу.",
+          "She has to go to school.",
+          "",
+          ""
+        ],
+        [
+          "Нам нужно пойти в школу.",
+          "We have to go to school.",
+          "",
+          ""
+        ],
+        [
+          "Тебе нужно прийти в офис.",
+          "You have to come to the office.",
+          "",
+          ""
+        ],
+        [
+          "Ему нужно прийти в офис.",
+          "He has to come to the office.",
+          "",
+          ""
+        ],
+        [
+          "Им нужно прийти в офис.",
+          "They have to come to the office.",
+          "",
+          ""
+        ],
+        [
+          "Ей нужно приготовить еду.",
+          "She has to make food.",
+          "",
+          ""
+        ],
+        [
+          "Нам нужно приготовить еду.",
+          "We have to make food.",
+          "",
+          ""
+        ],
+        [
+          "Мне нужно приготовить еду.",
+          "I have to make food.",
+          "",
+          ""
+        ],
+        [
+          "Ему нужно найти магазин.",
+          "He has to find a shop.",
+          "",
+          ""
+        ],
+        [
+          "Им нужно найти магазин.",
+          "They have to find a shop.",
+          "",
+          ""
+        ],
+        [
+          "Тебе нужно найти магазин.",
+          "You have to find a shop.",
+          "",
+          ""
+        ],
+        [
+          "Нам нужно заплатить за билет.",
+          "We have to pay for a ticket.",
+          "",
+          ""
+        ],
+        [
+          "Мне нужно заплатить за билет.",
+          "I have to pay for a ticket.",
+          "",
+          ""
+        ],
+        [
+          "Ей нужно заплатить за билет.",
+          "She has to pay for a ticket.",
+          "",
+          ""
+        ],
+        [
+          "Им нужно принести книгу в школу.",
+          "They have to bring a book to school.",
+          "",
+          ""
+        ],
+        [
+          "Тебе нужно принести книгу в школу.",
+          "You have to bring a book to school.",
+          "",
+          ""
+        ],
+        [
+          "Ему нужно принести книгу в школу.",
+          "He has to bring a book to school.",
+          "",
+          ""
+        ],
+        [
+          "Мне нужно уйти из офиса.",
+          "I have to leave the office.",
+          "",
+          ""
+        ],
+        [
+          "Ей нужно уйти из офиса.",
+          "She has to leave the office.",
+          "",
+          ""
+        ],
+        [
+          "Нам нужно уйти из офиса.",
+          "We have to leave the office.",
+          "",
+          ""
+        ],
+        [
+          "Тебе нужно навестить друга.",
+          "You have to visit a friend.",
+          "",
+          ""
+        ],
+        [
+          "Ему нужно навестить друга.",
+          "He has to visit a friend.",
+          "",
+          ""
+        ],
+        [
+          "Им нужно навестить друга.",
+          "They have to visit a friend.",
+          "",
+          ""
+        ],
+        [
+          "Ей нужно выбрать машину.",
+          "She has to choose a car.",
+          "",
+          ""
+        ],
+        [
+          "Нам нужно выбрать машину.",
+          "We have to choose a car.",
+          "",
+          ""
+        ],
+        [
+          "Мне нужно выбрать машину.",
+          "I have to choose a car.",
+          "",
+          ""
+        ],
+        [
+          "Ему нужно купить билет на поезд.",
+          "He has to buy a train ticket.",
+          "",
+          ""
+        ],
+        [
+          "Им нужно купить билет на поезд.",
+          "They have to buy a train ticket.",
+          "",
+          ""
+        ],
+        [
+          "Тебе нужно купить билет на поезд.",
+          "You have to buy a train ticket.",
+          "",
+          ""
+        ],
+        [
+          "Нам нужно найти работу в городе.",
+          "We have to find a job in the city.",
+          "",
+          ""
+        ],
+        [
+          "Мне нужно найти работу в городе.",
+          "I have to find a job in the city.",
+          "",
+          ""
+        ],
+        [
+          "Ей нужно найти работу в городе.",
+          "She has to find a job in the city.",
+          "",
+          ""
+        ],
+        [
+          "Им нужно заплатить за еду.",
+          "They have to pay for food.",
+          "",
+          ""
+        ],
+        [
+          "Тебе нужно заплатить за еду.",
+          "You have to pay for food.",
+          "",
+          ""
+        ],
+        [
+          "Ему нужно заплатить за еду.",
+          "He has to pay for food.",
+          "",
+          ""
+        ],
+        [
+          "Мне нужно выбрать другой магазин.",
+          "I have to choose a different shop.",
+          "",
+          ""
+        ],
+        [
+          "Ей нужно выбрать другой магазин.",
+          "She has to choose a different shop.",
           "",
           ""
         ]
