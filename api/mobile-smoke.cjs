@@ -11,12 +11,18 @@ const assert = require('node:assert/strict');
    page.on('pageerror', e=>errors.push(e.message));
    await page.addInitScript(()=>{
     window.spoken=[];
-    speechSynthesis.getVoices=()=>[
-     { voiceURI:'es-default', name:'Spain',lang:'es-ES'}, {voiceURI:'es-alt',name:'Mexico',lang:'es-MX'},
-     { voiceURI:'en-default',name:'Britain',lang:'en-GB'}, {voiceURI:'en-alt',name:'America',lang:'en-US'}
+    const voices = [
+     {voiceURI:'es-default', name:'Spain', lang:'es-ES'}, {voiceURI:'es-alt', name:'Mexico', lang:'es-MX'},
+     {voiceURI:'en-default', name:'Britain', lang:'en-GB'}, {voiceURI:'en-alt', name:'America', lang:'en-US'}
     ];
-    window.SpeechSynthesisUtterance=class {constructor(text){this.text=text}};
-    speechSynthesis.speak=u=>spoken.push({text:u.text,lang:u.lang,voice:u.voice?.voiceURI,rate:u.rate});
+    Object.defineProperties(window, {
+     speechSynthesis: {value: {
+      cancel() {},
+      getVoices: () => voices,
+      speak: u => spoken.push({text:u.text, lang:u.lang, voice:u.voice?.voiceURI, rate:u.rate})
+     }},
+     SpeechSynthesisUtterance: {value: class {constructor(text){this.text=text}}}
+    });
    });
    await page.goto(process.env.LINGUA_PREVIEW_URL || 'http://localhost:3100');
    const btn=(name)=>page.getByRole('button',{name,exact:typeof name==='string'});
