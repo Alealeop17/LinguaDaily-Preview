@@ -1,0 +1,850 @@
+{
+  "status": "draft_not_integrated",
+  "title": "Мебель и интерьер",
+  "source": "curriculum/first-ten-lessons.json — раздел 5",
+  "note": "Тематическая колода из 30 названий мебели. Новый глагол poner изучается отдельно как грамматический фокус. Синонимы sillón и butaca, а также региональные варианты требуют поддержки в проверке ответов. Тема не подключена к интерфейсу.",
+  "focus": "poner",
+  "grammar": "Pongo — исключение в первом лице; pones, pone, ponemos, ponéis, ponen. Estar для местоположения; encima de, debajo de, al lado de, delante de.",
+  "nouns": [
+    [
+      "cama",
+      "кровать"
+    ],
+    [
+      "sofá",
+      "диван"
+    ],
+    [
+      "sillón",
+      "кресло"
+    ],
+    [
+      "mesa",
+      "стол"
+    ],
+    [
+      "silla",
+      "стул"
+    ],
+    [
+      "taburete",
+      "табурет"
+    ],
+    [
+      "escritorio",
+      "письменный стол"
+    ],
+    [
+      "armario",
+      "шкаф"
+    ],
+    [
+      "estantería",
+      "стеллаж, полка"
+    ],
+    [
+      "cómoda",
+      "комод"
+    ],
+    [
+      "mesita de noche",
+      "прикроватная тумба"
+    ],
+    [
+      "mesa de centro",
+      "журнальный столик"
+    ],
+    [
+      "mesa de comedor",
+      "обеденный стол"
+    ],
+    [
+      "banco",
+      "скамья"
+    ],
+    [
+      "perchero",
+      "вешалка"
+    ],
+    [
+      "zapatero",
+      "обувница"
+    ],
+    [
+      "aparador",
+      "буфет, сервант"
+    ],
+    [
+      "vitrina",
+      "витрина"
+    ],
+    [
+      "cuna",
+      "детская кроватка"
+    ],
+    [
+      "litera",
+      "двухъярусная кровать"
+    ],
+    [
+      "sofá cama",
+      "диван-кровать"
+    ],
+    [
+      "cajonera",
+      "тумба с ящиками"
+    ],
+    [
+      "butaca",
+      "кресло"
+    ],
+    [
+      "silla de oficina",
+      "офисное кресло"
+    ],
+    [
+      "tocador",
+      "туалетный столик"
+    ],
+    [
+      "mueble de TV",
+      "тумба под телевизор"
+    ],
+    [
+      "mesa auxiliar",
+      "приставной столик"
+    ],
+    [
+      "espejo",
+      "зеркало"
+    ],
+    [
+      "lámpara",
+      "лампа"
+    ],
+    [
+      "alfombra",
+      "ковёр"
+    ]
+  ],
+  "adjectives": [],
+  "verbs": [],
+  "helpers": [
+    [
+      "poner",
+      "ставить, класть"
+    ],
+    [
+      "encima de",
+      "на, над"
+    ],
+    [
+      "debajo de",
+      "под"
+    ],
+    [
+      "al lado de",
+      "рядом с"
+    ],
+    [
+      "delante de",
+      "перед"
+    ],
+    [
+      "del",
+      "de + el"
+    ],
+    [
+      "dónde",
+      "где"
+    ],
+    [
+      "libro",
+      "книга (вспомогательное слово)"
+    ]
+  ],
+  "forms": [
+    [
+      "yo pongo",
+      "я ставлю"
+    ],
+    [
+      "tú pones",
+      "ты ставишь"
+    ],
+    [
+      "él pone",
+      "он ставит"
+    ],
+    [
+      "ella pone",
+      "она ставит"
+    ],
+    [
+      "usted pone",
+      "Вы ставите (вежливо)"
+    ],
+    [
+      "nosotros ponemos",
+      "мы ставим"
+    ],
+    [
+      "nosotras ponemos",
+      "мы ставим"
+    ],
+    [
+      "vosotros ponéis",
+      "вы ставите (Испания)"
+    ],
+    [
+      "vosotras ponéis",
+      "вы ставите (Испания)"
+    ],
+    [
+      "ellos ponen",
+      "они ставят"
+    ],
+    [
+      "ellas ponen",
+      "они ставят"
+    ],
+    [
+      "ustedes ponen",
+      "Вы ставите (вежливо, мн.ч.)"
+    ]
+  ],
+  "mnemonics": {
+    "cama": "КАМера снимает, как ты спишь на кровати.",
+    "sofá": "СОФА — мягкий диван.",
+    "sillón": "СИЛЬный человек утопает в большом кресле. Слово связано с silla — стул.",
+    "mesa": "МЕСить тесто на столе.",
+    "silla": "СИдя на стуле, отдыхаешь.",
+    "taburete": "ТАБУРЕТ — почти такое же слово.",
+    "escritorio": "ESCRIBIR — писать. За письменным столом пишут.",
+    "armario": "АРМия мундиров висит в огромном шкафу.",
+    "estantería": "СТЕНА целиком занята стеллажом с книгами.",
+    "cómoda": "КОМОД с выдвижными ящиками.",
+    "mesita de noche": "MESITA — маленький столик, NOCHE — ночь. Тумбочка у кровати.",
+    "mesa de centro": "MESA — стол, CENTRO — центр. Столик в центре гостиной.",
+    "mesa de comedor": "COMIDA — еда. Обеденный стол, за которым едят.",
+    "banco": "БАНК: очередь клиентов сидит на длинной скамье.",
+    "perchero": "ПЕРЧатки и пальто висят на вешалке.",
+    "zapatero": "Запас обуви хранится в обувнице. Zapato — туфля.",
+    "aparador": "АПАРат в гостиной: представь сервант, заставленный посудой.",
+    "vitrina": "ВИТРИНА со стеклянными дверцами.",
+    "cuna": "КУНает младенца в сон маленькая детская кроватка.",
+    "litera": "ЛИТЕРный поезд с двухъярусными спальными местами.",
+    "sofá cama": "Два знакомых слова: sofá — диван, cama — кровать.",
+    "cajonera": "CAJÓN — выдвижной ящик. Тумба, целиком состоящая из ящиков.",
+    "butaca": "БУДто в кинотеатре: откинься в удобном кресле.",
+    "silla de oficina": "SILLA — стул, OFICINA — офис. Офисное кресло.",
+    "tocador": "ТОКАДОР: перед зеркалом за туалетным столиком поправляешь макияж.",
+    "mueble de TV": "MUEBLE — предмет мебели, TV — телевизор. Тумба для телевизора.",
+    "mesa auxiliar": "MESA — стол. AUXILIAR — вспомогательный. Маленький столик рядом с основным.",
+    "espejo": "СПЕХ: перед выходом в спешке смотришься в зеркало.",
+    "lámpara": "ЛАМПА освещает комнату.",
+    "alfombra": "АЛЬФа — кличка собаки, которая лежит на мягком ковре."
+  },
+  "tasks": [
+    [
+      "Я хочу купить кровать.",
+      "Quiero comprar una cama.",
+      "",
+      ""
+    ],
+    [
+      "Ты хочешь купить диван.",
+      "Quieres comprar un sofá.",
+      "",
+      ""
+    ],
+    [
+      "Она может купить кресло.",
+      "Ella puede comprar un sillón.",
+      "",
+      ""
+    ],
+    [
+      "Он хочет купить стол.",
+      "Él quiere comprar una mesa.",
+      "",
+      ""
+    ],
+    [
+      "Мы хотим купить стул.",
+      "Queremos comprar una silla.",
+      "",
+      ""
+    ],
+    [
+      "Они могут купить табурет.",
+      "Pueden comprar un taburete.",
+      "",
+      ""
+    ],
+    [
+      "Я хочу купить письменный стол.",
+      "Quiero comprar un escritorio.",
+      "",
+      ""
+    ],
+    [
+      "Ты хочешь купить шкаф.",
+      "Quieres comprar un armario.",
+      "",
+      ""
+    ],
+    [
+      "Она хочет купить стеллаж.",
+      "Ella quiere comprar una estantería.",
+      "",
+      ""
+    ],
+    [
+      "Он может купить комод.",
+      "Él puede comprar una cómoda.",
+      "",
+      ""
+    ],
+    [
+      "Мы хотим купить прикроватную тумбочку.",
+      "Queremos comprar una mesita de noche.",
+      "",
+      ""
+    ],
+    [
+      "Они хотят купить журнальный столик.",
+      "Quieren comprar una mesa de centro.",
+      "",
+      ""
+    ],
+    [
+      "Я могу купить обеденный стол.",
+      "Puedo comprar una mesa de comedor.",
+      "",
+      ""
+    ],
+    [
+      "Ты хочешь купить скамью.",
+      "Quieres comprar un banco.",
+      "",
+      ""
+    ],
+    [
+      "Она хочет купить вешалку.",
+      "Ella quiere comprar un perchero.",
+      "",
+      ""
+    ],
+    [
+      "Он хочет купить обувницу.",
+      "Él quiere comprar un zapatero.",
+      "",
+      ""
+    ],
+    [
+      "Мы можем купить сервант.",
+      "Podemos comprar un aparador.",
+      "",
+      ""
+    ],
+    [
+      "Они хотят купить витрину.",
+      "Quieren comprar una vitrina.",
+      "",
+      ""
+    ],
+    [
+      "Я хочу купить детскую кроватку.",
+      "Quiero comprar una cuna.",
+      "",
+      ""
+    ],
+    [
+      "Ты можешь купить двухъярусную кровать.",
+      "Puedes comprar una litera.",
+      "",
+      ""
+    ],
+    [
+      "Она хочет купить диван-кровать.",
+      "Ella quiere comprar un sofá cama.",
+      "",
+      ""
+    ],
+    [
+      "Он может купить тумбу с ящиками.",
+      "Él puede comprar una cajonera.",
+      "",
+      ""
+    ],
+    [
+      "Мы хотим купить кресло.",
+      "Queremos comprar una butaca.",
+      "Допустим и sillón, если речь о мягком кресле.",
+      ""
+    ],
+    [
+      "Они хотят купить офисное кресло.",
+      "Quieren comprar una silla de oficina.",
+      "",
+      ""
+    ],
+    [
+      "Я хочу купить туалетный столик.",
+      "Quiero comprar un tocador.",
+      "",
+      ""
+    ],
+    [
+      "Ты хочешь купить тумбу под телевизор.",
+      "Quieres comprar un mueble de TV.",
+      "",
+      ""
+    ],
+    [
+      "Она может купить приставной столик.",
+      "Ella puede comprar una mesa auxiliar.",
+      "",
+      ""
+    ],
+    [
+      "Он хочет купить зеркало.",
+      "Él quiere comprar un espejo.",
+      "",
+      ""
+    ],
+    [
+      "Мы можем купить лампу.",
+      "Podemos comprar una lámpara.",
+      "",
+      ""
+    ],
+    [
+      "Они хотят купить ковёр.",
+      "Quieren comprar una alfombra.",
+      "",
+      ""
+    ],
+    [
+      "Кровать большая.",
+      "La cama es grande.",
+      "",
+      ""
+    ],
+    [
+      "Диван красивый.",
+      "El sofá es bonito.",
+      "",
+      ""
+    ],
+    [
+      "Кресло старое.",
+      "El sillón es viejo.",
+      "",
+      ""
+    ],
+    [
+      "Стол круглый.",
+      "La mesa es redonda.",
+      "",
+      ""
+    ],
+    [
+      "Стул новый.",
+      "La silla es nueva.",
+      "",
+      ""
+    ],
+    [
+      "Табурет маленький.",
+      "El taburete es pequeño.",
+      "",
+      ""
+    ],
+    [
+      "Письменный стол дорогой.",
+      "El escritorio es caro.",
+      "",
+      ""
+    ],
+    [
+      "Шкаф дешёвый.",
+      "El armario es barato.",
+      "",
+      ""
+    ],
+    [
+      "Стеллаж огромный.",
+      "La estantería es enorme.",
+      "",
+      ""
+    ],
+    [
+      "Комод элегантный.",
+      "La cómoda es elegante.",
+      "",
+      ""
+    ],
+    [
+      "Прикроватная тумбочка маленькая.",
+      "La mesita de noche es pequeña.",
+      "",
+      ""
+    ],
+    [
+      "Журнальный столик круглый.",
+      "La mesa de centro es redonda.",
+      "",
+      ""
+    ],
+    [
+      "Обеденный стол большой.",
+      "La mesa de comedor es grande.",
+      "",
+      ""
+    ],
+    [
+      "Скамья старая.",
+      "El banco es viejo.",
+      "",
+      ""
+    ],
+    [
+      "Вешалка новая.",
+      "El perchero es nuevo.",
+      "",
+      ""
+    ],
+    [
+      "Обувница маленькая.",
+      "El zapatero es pequeño.",
+      "",
+      ""
+    ],
+    [
+      "Сервант дорогой.",
+      "El aparador es caro.",
+      "",
+      ""
+    ],
+    [
+      "Витрина красивая.",
+      "La vitrina es bonita.",
+      "",
+      ""
+    ],
+    [
+      "Детская кроватка новая.",
+      "La cuna es nueva.",
+      "",
+      ""
+    ],
+    [
+      "Двухъярусная кровать большая.",
+      "La litera es grande.",
+      "",
+      ""
+    ],
+    [
+      "Диван-кровать дешёвый.",
+      "El sofá cama es barato.",
+      "",
+      ""
+    ],
+    [
+      "Тумба с ящиками старая.",
+      "La cajonera es vieja.",
+      "",
+      ""
+    ],
+    [
+      "Кресло красивое.",
+      "La butaca es bonita.",
+      "Допустим и sillón, если речь о мягком кресле.",
+      ""
+    ],
+    [
+      "Офисное кресло дорогое.",
+      "La silla de oficina es cara.",
+      "",
+      ""
+    ],
+    [
+      "Туалетный столик элегантный.",
+      "El tocador es elegante.",
+      "",
+      ""
+    ],
+    [
+      "Тумба под телевизор новая.",
+      "El mueble de TV es nuevo.",
+      "",
+      ""
+    ],
+    [
+      "Приставной столик маленький.",
+      "La mesa auxiliar es pequeña.",
+      "",
+      ""
+    ],
+    [
+      "Зеркало круглое.",
+      "El espejo es redondo.",
+      "",
+      ""
+    ],
+    [
+      "Лампа большая.",
+      "La lámpara es grande.",
+      "",
+      ""
+    ],
+    [
+      "Ковёр красивый.",
+      "La alfombra es bonita.",
+      "",
+      ""
+    ],
+    [
+      "Книга лежит на столе.",
+      "El libro está encima de la mesa.",
+      "",
+      ""
+    ],
+    [
+      "Ковёр находится под столом.",
+      "La alfombra está debajo de la mesa.",
+      "",
+      ""
+    ],
+    [
+      "Лампа стоит рядом с кроватью.",
+      "La lámpara está al lado de la cama.",
+      "",
+      ""
+    ],
+    [
+      "Стул стоит рядом с письменным столом.",
+      "La silla está al lado del escritorio.",
+      "",
+      ""
+    ],
+    [
+      "Книжный стеллаж стоит рядом со шкафом.",
+      "La estantería está al lado del armario.",
+      "",
+      ""
+    ],
+    [
+      "Зеркало находится над комодом.",
+      "El espejo está encima de la cómoda.",
+      "",
+      ""
+    ],
+    [
+      "Табурет находится под письменным столом.",
+      "El taburete está debajo del escritorio.",
+      "",
+      ""
+    ],
+    [
+      "Кресло находится рядом с диваном.",
+      "El sillón está al lado del sofá.",
+      "",
+      ""
+    ],
+    [
+      "Прикроватная тумбочка стоит рядом с кроватью.",
+      "La mesita de noche está al lado de la cama.",
+      "",
+      ""
+    ],
+    [
+      "Ковёр лежит перед диваном.",
+      "La alfombra está delante del sofá.",
+      "",
+      ""
+    ],
+    [
+      "Я ставлю лампу на стол.",
+      "Pongo la lámpara encima de la mesa.",
+      "",
+      ""
+    ],
+    [
+      "Ты ставишь стул рядом со столом.",
+      "Pones la silla al lado de la mesa.",
+      "",
+      ""
+    ],
+    [
+      "Она ставит лампу на комод.",
+      "Ella pone la lámpara encima de la cómoda.",
+      "",
+      ""
+    ],
+    [
+      "Он ставит табурет под стол.",
+      "Él pone el taburete debajo de la mesa.",
+      "",
+      ""
+    ],
+    [
+      "Мы ставим кресло рядом с диваном.",
+      "Ponemos el sillón al lado del sofá.",
+      "",
+      ""
+    ],
+    [
+      "Вы ставите скамью рядом со шкафом.",
+      "Vosotros ponéis el banco al lado del armario.",
+      "",
+      "неформально, обращение к нескольким людям"
+    ],
+    [
+      "Они кладут ковёр под обеденный стол.",
+      "Ponen la alfombra debajo de la mesa de comedor.",
+      "",
+      ""
+    ],
+    [
+      "Я ставлю прикроватную тумбочку рядом с кроватью.",
+      "Pongo la mesita de noche al lado de la cama.",
+      "",
+      ""
+    ],
+    [
+      "Ты ставишь зеркало на туалетный столик.",
+      "Pones el espejo encima del tocador.",
+      "",
+      ""
+    ],
+    [
+      "Она ставит книгу на письменный стол.",
+      "Ella pone el libro encima del escritorio.",
+      "",
+      ""
+    ],
+    [
+      "Он ставит обувницу рядом со шкафом.",
+      "Él pone el zapatero al lado del armario.",
+      "",
+      ""
+    ],
+    [
+      "Мы ставим журнальный столик перед диваном.",
+      "Ponemos la mesa de centro delante del sofá.",
+      "",
+      ""
+    ],
+    [
+      "Вы ставите лампу рядом с креслом.",
+      "Usted pone la lámpara al lado del sillón.",
+      "",
+      "вежливо, обращение к одному человеку"
+    ],
+    [
+      "Вы ставите стулья рядом со столом.",
+      "Ustedes ponen las sillas al lado de la mesa.",
+      "",
+      "вежливо, обращение к нескольким людям"
+    ],
+    [
+      "Я не ставлю лампу на стол.",
+      "No pongo la lámpara encima de la mesa.",
+      "",
+      ""
+    ],
+    [
+      "Ты не ставишь кресло рядом с кроватью.",
+      "No pones el sillón al lado de la cama.",
+      "",
+      ""
+    ],
+    [
+      "Она не кладёт ковёр под стол.",
+      "Ella no pone la alfombra debajo de la mesa.",
+      "",
+      ""
+    ],
+    [
+      "Мы не ставим шкаф рядом с кроватью.",
+      "No ponemos el armario al lado de la cama.",
+      "",
+      ""
+    ],
+    [
+      "Они не ставят диван рядом со столом.",
+      "No ponen el sofá al lado de la mesa.",
+      "",
+      ""
+    ],
+    [
+      "Ты ставишь лампу на стол?",
+      "¿Pones la lámpara encima de la mesa?",
+      "",
+      ""
+    ],
+    [
+      "Она ставит стул рядом с письменным столом?",
+      "¿Pone ella la silla al lado del escritorio?",
+      "",
+      ""
+    ],
+    [
+      "Вы кладёте ковёр под стол?",
+      "¿Ponéis la alfombra debajo de la mesa?",
+      "",
+      "неформально, обращение к нескольким людям"
+    ],
+    [
+      "Где находится диван?",
+      "¿Dónde está el sofá?",
+      "",
+      ""
+    ],
+    [
+      "Где находится зеркало?",
+      "¿Dónde está el espejo?",
+      "",
+      ""
+    ],
+    [
+      "Где стоят стулья?",
+      "¿Dónde están las sillas?",
+      "",
+      ""
+    ],
+    [
+      "Ты хочешь купить новый шкаф?",
+      "¿Quieres comprar un armario nuevo?",
+      "",
+      ""
+    ],
+    [
+      "Вы можете поставить лампу на стол?",
+      "¿Puede usted poner la lámpara encima de la mesa?",
+      "",
+      "вежливо, обращение к одному человеку"
+    ],
+    [
+      "Мы можем поставить кресло рядом с диваном.",
+      "Podemos poner el sillón al lado del sofá.",
+      "",
+      ""
+    ],
+    [
+      "Она хочет поставить зеркало над комодом.",
+      "Ella quiere poner el espejo encima de la cómoda.",
+      "",
+      ""
+    ],
+    [
+      "Я хочу положить ковёр под обеденный стол.",
+      "Quiero poner la alfombra debajo de la mesa de comedor.",
+      "",
+      ""
+    ]
+  ]
+}
