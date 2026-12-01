@@ -238,7 +238,49 @@ function renderFirstCards(d){
  root.append(button('К спряжению '+d.focus+' →',()=>setPhase('forms'),'primary'));
  root.append(button('К предложениям →',()=>setPhase('practice'),'minilink'));
 }
-function renderWords(){const d=cur();if(lang==='es'&&idx===0){renderFirstCards(d);return}sectionHeading('Урок '+(idx+1)+' · знакомимся со словами','30 слов');root.append(el('h1','','Слова урока'));root.append(el('p','lead','10 существительных, 10 прилагательных, 10 глаголов. Слушай слова по значку справа.'));const card=el('div','panel');
+const additionalMnemonics={"es":{"escuela":"ЭСКУЛап пошёл в школу учиться лечить людей.","oficina":"ОФИС, в котором работают за компьютерами.","tren":"ТРЕНер едет на поезде на соревнования.","coche":"КОЧка на дороге: машина подпрыгивает.","comida":"КОМик МИша ДАёт тебе тарелку еды.","enorme":"ЭНОРМальный великан не помещается в дверях: enorme — огромный.","elegante":"ЭЛЕГАНТный человек в красивом костюме.","especial":"СПЕЦИАЛЬный подарок для особенного дня.","diferente":"ДИФФЕРЕНциация — различие. Представь два совершенно разных предмета.","simple":"SIMPLE по-английски — простой. Представь простую задачу.","suficiente":"СУФле СЪЕЛ — достаточно, больше не хочу.","popular":"ПОПУЛЯРный певец окружён поклонниками.","amable":"АМА — мама, которая встречает гостей с доброй улыбкой.","normal":"НОРМАЛЬный, обычный день.","inteligente":"ИНТЕЛЛИГЕНТный человек решает сложную задачу.","buscar":"БУСКА — ищейка по кличке Буска ищет потерянные ключи.","pagar":"ПА, ГАРсон! Папа зовёт официанта, чтобы заплатить.","llevar":"ЛЕВ тащит тяжёлую сумку, чтобы взять её с собой.","salir":"САЛют снаружи! Выходишь из дома посмотреть."},"en":{"want":"ВАНТуз: хочу прочистить раковину и тянусь за вантузом.","learn":"ЛЁРН — имя ученика, который учит новые слова.","speak":"СПИКер говорит перед большой аудиторией.","work":"ВОРК — в воркшопе все работают.","study":"СТУДент занимается за письменным столом.","live":"ЛИВень за окном дома, в котором ты живёшь.","buy":"БАЙ! Покупатель платит за покупку и прощается с продавцом.","read":"РИДер — электронная книга, которую читают.","drink":"ДРИНК — напиток, который пьёшь.","eat":"ИТальянец ест пасту.","water":"ВАТЕРлиния корабля проходит по поверхности воды.","coffee":"КОФЕ в чашке.","bread":"БРЕД: представь булку хлеба, которая говорит абсурдные вещи.","book":"БУКлет — маленькая книга.","house":"ХАУС — дом, из которого звучит музыка house.","music":"МУЗЫКА в наушниках.","class":"КЛАСС, в котором идёт урок.","job":"ДЖОБС — представь Стива Джобса за работой.","time":"ТАЙМер отсчитывает время.","English":"АНГЛИЙСКИЙ язык: учебник с надписью English.","hot":"ХОТ-дог только что сняли с гриля, он горячий.","big":"БИГ-Бен — большая башня.","interesting":"ИНТЕРЕСНЫЙ фильм.","easy":"ИЗИ — задача настолько лёгкая, что решается сразу.","difficult":"Представь трудную задачу с надписью DIFFICULT.","important":"ИМПОРТантный документ, который нельзя потерять: важный.","useful":"USE — использовать. Полезный инструмент, которым пользуешься.","pleasant":"PLEASE — пожалуйста. Представь приятное общение.","excellent":"ЭКСЕЛЛЕНТ — отличная оценка за экзамен.","free":"FREE на вывеске: свободное место или бесплатный вход."}};
+function mnemonicFor(language,word){return (language==='es'?firstSpanishMnemonics[word]:null)||additionalMnemonics[language]?.[word]||''}
+const OTHER_CARD_KEY='lingua-daily-other-cards-v1';
+function otherCardWords(d){return [...d.verbs,...d.nouns,...d.adjectives,...(d.adverbs||[])]}
+function cleanCardState(value,words){
+ const allowed=new Set(words.map(([word])=>word)),marks=Object.create(null);
+ if(value?.marks&&typeof value.marks==='object')for(const [word,status] of Object.entries(value.marks))if(allowed.has(word)&&['known','review'].includes(status))marks[word]=status;
+ const reviewOnly=value?.reviewOnly===true;
+ const length=reviewOnly?words.filter(([word])=>marks[word]==='review').length:words.length;
+ return {marks,reviewOnly:reviewOnly&&length>0,index:Number.isInteger(value?.index)&&value.index>=0&&value.index<length?value.index:0};
+}
+function otherDeck(words,card){return card.reviewOnly?words.filter(([word])=>card.marks[word]==='review'):words}
+function markOtherCard(words,card,status){
+ const deck=otherDeck(words,card),word=deck[card.index]?.[0];
+ if(!word||!['known','review'].includes(status))return card;
+ card.marks[word]=status;
+ const remaining=otherDeck(words,card);
+ if(!remaining.length){card.reviewOnly=false;card.index=0}
+ else card.index=(card.index+(card.reviewOnly&&status==='known'?0:1))%remaining.length;
+ return card;
+}
+let otherCards={};
+try{const stored=JSON.parse(localStorage.getItem(OTHER_CARD_KEY)||'{}');if(stored&&typeof stored==='object'&&!Array.isArray(stored))otherCards=stored}catch(e){}
+function saveOtherCards(){try{localStorage.setItem(OTHER_CARD_KEY,JSON.stringify(otherCards))}catch(e){elid('status').textContent='Не удалось сохранить карточки.'}}
+function renderOtherCards(d){
+ const words=otherCardWords(d),key=lang+':'+idx;
+ const card=otherCards[key]=cleanCardState(otherCards[key],words),deck=otherDeck(words,card);
+ const [word,ru]=deck[card.index];
+ sectionHeading('Урок '+(idx+1)+' · Слова и ассоциации',String(card.index+1)+' / '+deck.length);
+ const known=words.filter(([w])=>card.marks[w]==='known').length,review=words.filter(([w])=>card.marks[w]==='review').length;
+ root.append(el('p','lead','Выучено: '+known+' / '+words.length+' · Повторить: '+review));
+ const panel=el('div','panel'),heading=el('h1','',word);heading.lang=lang;
+ panel.append(heading,el('p','lead',ru),speaker(word,locale()));
+ const association=el('div','helper-strip');association.append(el('span','helper-title','Ассоциация для запоминания'),el('span','',mnemonicFor(lang,word)));panel.append(association);
+ if(card.marks[word])panel.append(el('p','note',card.marks[word]==='known'?'Отмечено: знаю. Можно изменить.':'Отмечено: повторить.'));
+ const row=el('div','controls');for(const [label,status] of [['Знаю','known'],['Повторить','review']])row.append(button(label,()=>{markOtherCard(words,card,status);saveOtherCards();render()}));
+ panel.append(row);root.append(panel);
+ const nav=el('div','controls');for(const [label,delta] of [['← Назад',-1],['Далее →',1]])nav.append(button(label,()=>{card.index=(card.index+delta+deck.length)%deck.length;saveOtherCards();render()}));root.append(nav);
+ if(review||card.reviewOnly)root.append(button(card.reviewOnly?'Все слова':'Только на повторение ('+review+')',()=>{card.reviewOnly=!card.reviewOnly;card.index=0;saveOtherCards();render()},'minilink'));
+ root.append(button('К спряжению '+d.focus+' →',()=>setPhase('forms'),'primary'));
+ root.append(button('К предложениям →',()=>setPhase('practice'),'minilink'));
+}
+function renderWords(){const d=cur();if(lang==='es'&&idx===0){renderFirstCards(d);return}if(otherCardWords(d).every(([word])=>mnemonicFor(lang,word))){renderOtherCards(d);return}sectionHeading('Урок '+(idx+1)+' · знакомимся со словами','30 слов');root.append(el('h1','','Слова урока'));root.append(el('p','lead','10 существительных, 10 прилагательных, 10 глаголов. Слушай слова по значку справа.'));const card=el('div','panel');
  card.append(vocabList([['Существительные · 10',d.nouns],['Прилагательные · 10',d.adjectives],['Глаголы · 10',d.verbs]]));root.append(card);
  root.append(button('К спряжению '+d.focus+' →',()=>setPhase('forms'),'primary'));
  root.append(el('p','note',idx===1?'В упражнениях используются слова обоих уроков.':'Следующий шаг — спряжение одного глагола, а затем перевод предложений.'));}
@@ -772,7 +814,7 @@ elid('mode-words').addEventListener('click',()=>{toggleOral(false);setPhase('wor
 elid('mode-write').addEventListener('click',()=>{toggleOral(false);setPhase('practice')});
 elid('mode-speak').addEventListener('click',()=>toggleOral(true));
 
-window.LinguaPreviewQA={curriculum,spanishNumbers,spanishColors,openReference,firstSpanishMnemonics,firstCardWords,firstCardDeck,updateFirstCard,moveFirstCard,formParts,formAnswer,newFormRound,validFormRound,advanceFormRound,firstLessonExtraTasks,practiceTasks,selectFirstBatch,state:()=>saved,assess,ensureActive,check,next,count,setPhase,switchLesson,MAX,renderDialogue,showQuickReference,pendingVoiceCount,offerVoiceMistake,confirmVoiceProposal,checkVoiceReview,nextVoiceReview,startVoiceReview,deleteVoiceReview};
+window.LinguaPreviewQA={curriculum,spanishNumbers,spanishColors,openReference,firstSpanishMnemonics,firstCardWords,firstCardDeck,updateFirstCard,moveFirstCard,mnemonicFor,otherCardWords,cleanCardState,otherDeck,markOtherCard,formParts,formAnswer,newFormRound,validFormRound,advanceFormRound,firstLessonExtraTasks,practiceTasks,selectFirstBatch,state:()=>saved,assess,ensureActive,check,next,count,setPhase,switchLesson,MAX,renderDialogue,showQuickReference,pendingVoiceCount,offerVoiceMistake,confirmVoiceProposal,checkVoiceReview,nextVoiceReview,startVoiceReview,deleteVoiceReview};
 persist();render();
 
 </script></body></html>
