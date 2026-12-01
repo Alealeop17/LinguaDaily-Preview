@@ -2,7 +2,7 @@
 
 ## Automated tests and safeguards
 
-- [x] Exactly two mode tabs: **Пишу** and **Свободный диалог**
+- [x] Three mode tabs: **Слова**, **Пишу** and **Разговорный**
 - [x] Russian translation prompt appears instantly, without Russian TTS
 - [x] Single unmistakable typo receives a green bar and a correction
 - [x] Conjugation mistake is red with a specific explanation and review queue entry
@@ -15,9 +15,11 @@
 - [x] Access code is not written to localStorage, and long-lived OpenAI key is not embedded in HTML
 - [x] Production default branch and existing Netlify origin remain untouched
 
+- [x] Run the complete Node.js suite and prepare the isolated static publish directory
+
 ## Still required before any deployment
 
-- [ ] Run the repository's actual `npm test` with Node.js >=20
+- [ ] Confirm migration behavior for progress saved against older exercise banks
 - [ ] Verify live endpoint `POST /api/realtime/client_secrets` against a configured OpenAI project
 - [ ] Confirm Realtime model entitlement and billing limits before a paid call
 - [ ] Test microphone permission in the native Safari browser on iPhone

@@ -227,22 +227,46 @@ test("a wrong answer gets reviewed and all one hundred slots eventually become g
  assert.equal(s.errors,1);
  assert.ok(a.findText(a.nodes.app,"Все сто зелёные!"));
 });
-test("Spanish and English progress remain separate across lesson switches", () => {
- const a=runApp(),state=a.qa.state();
+test("written progress and block selection persist independently for each language and lesson", () => {
+ const store = new Map(), a = runApp({store}), state = a.qa.state();
  a.qa.setPhase("practice");
- a.nodes.answer.value=a.qa.curriculum.es[0].tasks[state.es[0].active.task][1];
+ a.nodes.answer.value = a.qa.curriculum.es[0].tasks[state.es[0].active.task][1];
  a.qa.check();
- a.qa.switchLesson(1);a.qa.setPhase("practice");
- a.nodes.answer.value="obviously wrong";a.qa.check();
- a.nodes["pick-lang"].value="en";a.nodes["pick-lang"].listeners.change();
- a.qa.switchLesson(0);a.qa.setPhase("practice");
- a.nodes.answer.value=a.qa.curriculum.en[0].tasks[state.en[0].active.task][1];
+ a.qa.selectFirstBatch(1);
+ a.nodes.answer.value = "wrong in block two";
  a.qa.check();
- assert.equal(state.es[0].slots[0].status,"green");
- assert.equal(state.es[1].slots[0].status,"red");
- assert.equal(state.en[0].slots[0].status,"green");
- assert.equal(state.en[1].slots.length,0);
+ a.qa.switchLesson(1);
+ a.qa.setPhase("practice");
+ a.nodes.answer.value = "wrong in Spanish lesson two";
+ a.qa.check();
+ a.nodes["pick-lang"].value = "en";
+ a.nodes["pick-lang"].listeners.change();
+ a.qa.setPhase("practice");
+ a.nodes.answer.value = a.qa.curriculum.en[1].tasks[state.en[1].active.task][1];
+ a.qa.check();
+ a.qa.switchLesson(0);
+ a.qa.setPhase("practice");
+ a.nodes.answer.value = "wrong in English lesson one";
+ a.qa.check();
+
+ const reopened = runApp({store}).qa.state();
+ assert.equal(reopened.lang, "en");
+ assert.equal(reopened.lesson, 0);
+ assert.equal(reopened.firstBatch, 1);
+ assert.deepEqual(
+  [reopened.es[0], reopened.extraFirstLesson, reopened.es[1], reopened.en[0], reopened.en[1]].map(
+   block => [block.slots[0].status, block.queue.length, block.draft]
+  ),
+  [
+   ["green", 0, state.es[0].draft],
+   ["red", 1, "wrong in block two"],
+   ["red", 1, "wrong in Spanish lesson two"],
+   ["red", 1, "wrong in English lesson one"],
+   ["green", 0, state.en[1].draft]
+  ]
+ );
 });
+
 test("tapping the active dialogue tab does not end a connected session", async () => {
  const a=runApp();a.nodes["mode-speak"].listeners.click();
  a.nodes["preview-code"].value="preview";a.nodes["preview-code"].listeners.input();

@@ -2,14 +2,13 @@
 
 Standalone learning preview for Spanish and English. Changes are developed on a separate branch and must be reviewed before the default branch or existing Netlify site is updated.
 
-## Two practice modes
+## Practice
 
-- **Пишу** — displays the Russian sentence immediately. Exact answers are green; one clear typographical mistake in an otherwise correct sentence is green with a warning; grammatical and conjugation mistakes are red and scheduled for review. Answers and review queues keep using the existing `lingua-daily-iphone-preview-v10` browser storage key.
-- **Свободный диалог** — live voice tutoring through OpenAI Realtime and WebRTC, including microphone mute, stop/cleanup, Russian explanations on request, recent turn transcripts for the current page only, and adapting the tutor to written mastery/errors. No separate `Говорю` mode. The preview has a ten-minute session cap, a user-gesture sound recovery action for Safari, and auto-stop when the app is backgrounded.
+- **Слова** — vocabulary and mnemonic cards. The decks with associations store position and review marks separately by language and lesson.
+- **Пишу** — conjugation drills and sentence translation. Grammar mistakes return to their respective review queues. Spanish lesson 1 has two independent blocks of 100 sentences. Written progress uses the `lingua-daily-iphone-preview-v11` browser storage key.
+- **Разговорный** — live voice tutoring through OpenAI Realtime and WebRTC. The preview has a ten-minute call limit, an explicit audio recovery button and automatic microphone cleanup when the page goes into the background. Recent transcripts stay in page memory.
 
-The written mode does not speak Russian prompts or auto-play the answer. Manual playback of foreign-language words remains available. The red feedback gives a precise conjugation hint when the answer contains a known wrong form (`ella quiero` → `ella quiere`, `she want` → `she wants`).
-
-The voice tutor offers three styles (calm, energetic, demanding), two built-in OpenAI voices (Marin, Cedar), and slow/normal speed. These preferences are saved separately from lesson progress. The access code is kept in page memory only and is never persisted. Explicitly confirmed mistake cards are stored locally under a distinct key; they can be reviewed, removed, or reopened. Unconfirmed suggestions stay in memory and vanish when leaving the dialogue.
+Manual word playback uses voices installed on the device. Voice selection is saved per language, with a shared playback speed. Realtime uses separate style, voice and speed settings. The preview access code stays in page memory, and voice corrections enter written review after the learner confirms them.
 
 ## Local verification
 
@@ -33,10 +32,10 @@ The server and client must run on the same HTTPS origin. Configure these **serve
 
 The browser POSTs to the same-origin `/api/realtime/token`, receives a short-lived client credential, then establishes WebRTC with OpenAI. The long-lived API key stays on the server. There is an explicit preview code, hourly server rate limit, and ten-minute client-side preview cap. API usage may incur separate costs. The page applies browser CSP, frame restrictions, and same-origin microphone policy.
 
-**Verification:** 34 frontend/browser test cases have been exercised in an isolated JavaScript harness and passed. Another 13 server security/response scenarios passed with mocked Node interfaces. The repository contains 46 Node test definitions. **The complete `npm test` suite has not yet run directly under Node.js.**
+The automated suite exercises the HTTP token endpoint with mocked OpenAI responses and the browser flows with simulated media and WebRTC. GitHub Actions runs the Node suite and the static build on Node.js 22 and 24, and runs a separate WebKit smoke test at four phone widths. The test substitutes speech voices and verifies the utterances sent to the browser. Native iPhone Safari playback and a live Realtime call are separate release checks.
 
-**Not yet verified:** live audio with an actual OpenAI API key, real microphone permission and playback on iPhone Safari, and service deployment settings. Voice-generated mistake suggestions can be returned by a Realtime function tool, reviewed and explicitly confirmed by the learner, and then studied in a separate written review without touching the existing 100-slot lesson progress. The end-to-end *live model* function-call path remains unverified; mock event tests have passed. Passing mock tests does not verify live audio or billing.
+## Netlify preparation
 
-Do not deploy or merge this preview branch into an existing production site until reviewed.
+Run `npm run build:static` and use `dist` as the publish directory for a static preview. The build outputs the web page, Netlify headers and robots policy. The shipped headers disable microphone access and network connections in the static build. Static hosting supports words, conjugation and written practice. Voice tutoring needs a separately configured same-origin token endpoint and matching security headers. A full Netlify release with Realtime would require a server-side integration and a review of rate limiting across instances.
 
-Browser progress is tied to its website origin; the preview does not migrate Netlify localStorage to Render or back. Do not replace the production origin without an explicit progress-migration plan.
+Confirm the production origin and the actual Netlify build settings before enabling a deployment. Browser progress belongs to its origin. Also check saved progress from older exercise banks before release: the current state records numeric task indexes, and changed banks can associate old results with different sentences. Safe migration needs a known source bank or stable task IDs.
