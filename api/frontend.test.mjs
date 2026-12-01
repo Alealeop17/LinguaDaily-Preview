@@ -196,3 +196,36 @@ test("the two first-lesson batches preserve independent drafts after switching a
  api=boot();assert.equal(api.saved.firstBatch,1);assert.equal(api.state().draft,"second");
  api.selectFirstBatch(0);assert.equal(api.state().draft,"first");
 });
+
+const otherCardStart=script.indexOf("const additionalMnemonics=");
+const otherCardEnd=script.indexOf("let otherCards={}");
+assert.ok(otherCardStart>=0&&otherCardEnd>otherCardStart);
+const otherCardApi=new Script(script.slice(otherCardStart,otherCardEnd)+"\n({mnemonicFor,otherCardWords,cleanCardState,otherDeck,markOtherCard});").runInNewContext({firstSpanishMnemonics:JSON.parse(script.match(/const firstSpanishMnemonics=(.+);/)[1])});
+test("Spanish lesson two and English lesson one have complete mnemonic coverage",()=>{
+ const data=JSON.parse(script.match(/const curriculum=(.+);/)[1]);
+ for(const [language,index] of [["es",1],["en",0]]){
+  const words=otherCardApi.otherCardWords(data[language][index]);
+  assert.equal(words.length,30);
+  for(const [word] of words)assert.ok(otherCardApi.mnemonicFor(language,word).length>5,word);
+ }
+});
+test("new flashcard decks keep marks independent and complete targeted review",()=>{
+ const data=JSON.parse(script.match(/const curriculum=(.+);/)[1]);
+ const es=otherCardApi.otherCardWords(data.es[1]),en=otherCardApi.otherCardWords(data.en[0]);
+ let a=otherCardApi.cleanCardState(null,es),b=otherCardApi.cleanCardState(null,en);
+ otherCardApi.markOtherCard(es,a,"review");
+ assert.equal(Object.keys(b.marks).length,0);
+ a=otherCardApi.cleanCardState(JSON.parse(JSON.stringify({...a,reviewOnly:true,index:0})),es);
+ assert.equal(otherCardApi.otherDeck(es,a).length,1);
+ otherCardApi.markOtherCard(es,a,"known");
+ assert.equal(a.reviewOnly,false);assert.equal(a.index,0);assert.equal(a.marks[es[0][0]],"known");
+ assert.equal(otherCardApi.otherDeck(es,a).length,30);
+});
+test("Spanish lesson two has 100 unique exercises synchronized with curriculum.json",()=>{
+ const data=JSON.parse(script.match(/const curriculum=(.+);/)[1]);
+ const tasks=data.es[1].tasks;
+ assert.equal(tasks.length,100);
+ for(const i of [0,1])assert.equal(new Set(tasks.map(p=>p[i].toLowerCase())).size,100);
+ assert.equal(JSON.stringify(tasks),JSON.stringify(curriculum.es[1].tasks));
+ assert.ok(tasks.slice(33).every(t=>/\b(puedo|puedes|puede|podemos|podéis|pueden|quiero|quieres|quiere|queremos|queréis|quieren)\b/i.test(t[1])));
+});
