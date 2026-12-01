@@ -24,6 +24,9 @@ const assert = require('node:assert/strict');
    const fit=async()=>assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth));
    const first=await head();
    await btn('Послушать: '+first).click();
+   assert.deepEqual(await page.evaluate(()=>window.spoken), [
+    {text:first,lang:'es-ES',voice:'es-default',rate:0.68*0.86}
+   ]);
    await btn('Знаю').click(); await btn('← Назад').click(); assert.equal(await head(),first);
    assert.ok(await page.getByText('Отмечено: знаю. Можно изменить.').isVisible());
    await btn('Повторить').click(); await btn('Только на повторение (1)').click();
@@ -56,7 +59,6 @@ const assert = require('node:assert/strict');
    await btn('▶ Послушать пример').click();
    const spoken=await page.evaluate(()=>window.spoken);
    assert.deepEqual(spoken, [
-    {text:first,lang:'es-ES',voice:'es-default',rate:0.68*0.86},
     {text:'Quiero aprender español.',lang:'es-ES',voice:'es-alt',rate:0.58},
     {text:englishWord,lang:'en-GB',voice:'en-default',rate:0.68},
     {text:'I want to learn English.',lang:'en-GB',voice:'en-alt',rate:0.58*0.86}
