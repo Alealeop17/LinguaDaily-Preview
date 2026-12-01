@@ -5,7 +5,7 @@ Standalone learning preview for Spanish and English. Changes are developed on a 
 ## Practice
 
 - **Слова** — vocabulary and mnemonic cards. The decks with associations store position and review marks separately by language and lesson.
-- **Пишу** — conjugation drills and sentence translation. Grammar mistakes return to their respective review queues. Spanish lesson 1 has two independent blocks of 100 sentences. Written progress uses the `lingua-daily-iphone-preview-v11` browser storage key.
+- **Пишу** — conjugation drills and sentence translation. Grammar mistakes return to their respective review queues. Spanish lesson 1 has two independent blocks of 100 sentences. Written progress uses the `lingua-daily-iphone-preview-v12` browser storage key.
 - **Разговорный** — live voice tutoring through OpenAI Realtime and WebRTC. The preview has a ten-minute call limit, an explicit audio recovery button and automatic microphone cleanup when the page goes into the background. Recent transcripts stay in page memory.
 
 Manual word playback uses voices installed on the device. Voice selection is saved per language, with a shared playback speed. Realtime uses separate style, voice and speed settings. The preview access code stays in page memory, and voice corrections enter written review after the learner confirms them.
@@ -38,4 +38,6 @@ The automated suite exercises the HTTP token endpoint with mocked OpenAI respons
 
 Run `npm run build:static` and use `dist` as the publish directory for a static preview. The build outputs the web page, Netlify headers and robots policy. The shipped headers disable microphone access and network connections in the static build. Static hosting supports words, conjugation and written practice. Voice tutoring needs a separately configured same-origin token endpoint and matching security headers. A full Netlify release with Realtime would require a server-side integration and a review of rate limiting across instances.
 
-Confirm the production origin and the actual Netlify build settings before enabling a deployment. Browser progress belongs to its origin. Also check saved progress from older exercise banks before release: the current state records numeric task indexes, and changed banks can associate old results with different sentences. Safe migration needs a known source bank or stable task IDs.
+Confirm the production origin and the actual Netlify build settings before enabling a deployment. Browser progress belongs to its origin. Version 12 saves the exercise bank with each block. When a bank changes, progress, queued mistakes and the open draft follow uniquely matching, unchanged exercises. A changed or removed exercise requires fresh practice. Each block is restored independently.
+
+On first use, the app imports a compatible v11 save against the current exercise bank and leaves the original browser entry intact. Because v11 stored numeric indexes without a bank version, import assumes the save was created against the current bank. Restoring a v11 save from an earlier bank accurately still requires identifying its source version.

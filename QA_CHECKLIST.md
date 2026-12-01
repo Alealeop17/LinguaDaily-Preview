@@ -19,7 +19,7 @@
 
 ## Still required before any deployment
 
-- [ ] Confirm migration behavior for progress saved against older exercise banks
+- [ ] Identify the source bank for legacy v11 saves from earlier exercise revisions
 - [ ] Verify live endpoint `POST /api/realtime/client_secrets` against a configured OpenAI project
 - [ ] Confirm Realtime model entitlement and billing limits before a paid call
 - [ ] Test microphone permission in the native Safari browser on iPhone

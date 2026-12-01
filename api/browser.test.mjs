@@ -6,7 +6,7 @@ const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 const code = html.match(/<script>([\s\S]*?)<\/script>/)?.[1];
 assert.ok(code);
 
-function runApp({ store = new Map(), tokenOk = true, playbackBlocked = false, tokenDeferred = null, mediaDeferred = null } = {}) {
+function runApp({ store = new Map(), appCode = code, tokenOk = true, playbackBlocked = false, tokenDeferred = null, mediaDeferred = null } = {}) {
  const nodes = {}, requests = [], events = [], listeners={}, timers=new Map(), stats = { spoken:0, stopped:0, closed:0, mic:0, playback:0 };
  let timerId=0;const schedule=(fn,ms)=>{const id=++timerId;timers.set(id,{fn,ms});return {id,unref(){}}};
  const unschedule=timer=>timers.delete(timer?.id||timer);
@@ -60,7 +60,7 @@ function runApp({ store = new Map(), tokenOk = true, playbackBlocked = false, to
   addEventListener(){}
  };
  const localStorage = {getItem:k=>store.get(k)||null,setItem:(k,value)=>store.set(k,value)};
- const qa=new Function("window","document","localStorage","navigator","RTCPeerConnection","fetch","setTimeout","clearTimeout",code+"\nreturn window.LinguaPreviewQA;")(
+ const qa=new Function("window","document","localStorage","navigator","RTCPeerConnection","fetch","setTimeout","clearTimeout",appCode+"\nreturn window.LinguaPreviewQA;")(
   window,document,localStorage,navigator,Peer,fetchStub,schedule,unschedule
  );
  const findText = (root,text) => {
@@ -369,4 +369,64 @@ test("Realtime progress uses the lesson bank when the supplemental block is sele
  assert.equal(mastered, 1);
  assert.deepEqual(errors, []);
  a.findText(a.nodes.app,"Завершить разговор").listeners.click();
+});
+
+test("a bank update remaps progress, review slots and the active draft by sentence", () => {
+ const store = new Map(), original = runApp({store});
+ original.qa.setPhase("practice");
+ const block = original.qa.state().es[0];
+ block.order = Array.from({length:100}, (_, index) => index);
+ block.active.task = 0;
+ original.nodes.answer.value = original.qa.curriculum.es[0].tasks[0][1];
+ original.qa.check();
+ original.qa.next();
+ original.nodes.answer.value = "wrong answer to keep in review";
+ original.qa.check();
+ original.qa.next();
+ original.nodes.answer.value = "my unfinished translation";
+ original.nodes.answer.listeners.input();
+
+ const revised = JSON.parse(JSON.stringify(original.qa.curriculum));
+ const tasks = revised.es[0].tasks;
+ tasks[0][1] += " Updated.";
+ [tasks[1], tasks[25]] = [tasks[25], tasks[1]];
+ [tasks[2], tasks[40]] = [tasks[40], tasks[2]];
+ const appCode = code.replace(/const curriculum=.+;/, () => "const curriculum=" + JSON.stringify(revised) + ";");
+
+ const reopened = runApp({store,appCode});
+ const migrated = reopened.qa.state().es[0];
+ assert.deepEqual(migrated.slots, [{task:25,status:"red"}]);
+ assert.deepEqual(migrated.queue, [{task:25,slot:0,due:5}]);
+ assert.equal(migrated.active.task, 40);
+ assert.equal(reopened.nodes.answer.value, "my unfinished translation");
+ assert.equal(migrated.checked, false);
+ assert.equal(new Set(migrated.order).size, tasks.length);
+ assert.deepEqual(migrated.order.slice(0, 2), [25,40]);
+ assert.deepEqual(reopened.qa.state().en, original.qa.state().en);
+ assert.deepEqual(runApp({store,appCode}).qa.state().es[0], migrated);
+
+ reopened.nodes.answer.value = revised.es[0].tasks[40][1];
+ reopened.qa.check();
+ reopened.qa.next();
+ assert.ok(![25,40].includes(migrated.active.task));
+});
+
+test("v11 saves remain available when importing compatible current progress", () => {
+ const store = new Map(), first = runApp({store});
+ first.qa.setPhase("practice");
+ first.nodes.answer.value = "legacy draft";
+ first.nodes.answer.listeners.input();
+ const key = "lingua-daily-iphone-preview-v12";
+ const legacyKey = "lingua-daily-iphone-preview-v11";
+ const legacy = JSON.parse(store.get(key));
+ for (const block of [...legacy.es, ...legacy.en, legacy.extraFirstLesson]) delete block.bank;
+ const raw = JSON.stringify(legacy);
+ store.delete(key);
+ store.set(legacyKey, raw);
+
+ const reopened = runApp({store});
+ assert.equal(reopened.nodes.answer.value, "legacy draft");
+ assert.equal(reopened.qa.state().es[0].active.task, legacy.es[0].active.task);
+ assert.equal(store.get(legacyKey), raw);
+ assert.equal(reopened.qa.state().es[0].bank.length, 100);
 });

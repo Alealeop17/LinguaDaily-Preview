@@ -55,7 +55,7 @@ test("three modes are available and Russian assignment is immediately visible", 
   assert.doesNotMatch(html,/Слушать на русском/);
 });
 test("preserves existing local progress key and original queue data shape", () => {
-  assert.match(html,/const KEY='lingua-daily-iphone-preview-v11'/);
+  assert.match(html,/const KEY='lingua-daily-iphone-preview-v12'/);
   assert.match(html,/slots:\[\],queue:\[\],cursor:0,turns:0,errors:0/);
   assert.match(html,/s\.queue\.push\(\{task:act\.task,slot,due:s\.turns\+3\}\)/);
 });
@@ -188,9 +188,9 @@ test("the two first-lesson batches preserve independent drafts after switching a
  const extra=JSON.parse(script.match(/const firstLessonExtraTasks=(.+);/)[1]);
  const memory=new Map();
  const localStorage={getItem:k=>memory.get(k)??null,setItem:(k,v)=>memory.set(k,v)};
- const from=script.indexOf("const MAX=100"),to=script.indexOf("function el(t,cls,txt)");
+ const from=script.indexOf("const KEY="),to=script.indexOf("function el(t,cls,txt)");
  assert.ok(from>=0&&to>from);
- const boot=()=>new Script(script.slice(from,to)+"\n({saved,state,practiceTasks,selectFirstBatch,persist});").runInNewContext({curriculum:data,firstLessonExtraTasks:extra,localStorage,document:{getElementById:()=>({})},KEY:"lingua-daily-iphone-preview-v11",cancelAudio:()=>{},clearFormView:()=>{},render:()=>{}});
+ const boot=()=>new Script(script.slice(from,to)+"\n({saved,state,practiceTasks,selectFirstBatch,persist});").runInNewContext({curriculum:data,firstLessonExtraTasks:extra,localStorage,document:{getElementById:()=>({})},cancelAudio:()=>{},clearFormView:()=>{},render:()=>{}});
  let api=boot();api.state().draft="first";api.persist();api.selectFirstBatch(1);api.state().draft="second";api.persist();
  api.selectFirstBatch(0);assert.equal(api.state().draft,"first");assert.equal(api.practiceTasks(),data.es[0].tasks);
  api.selectFirstBatch(1);assert.equal(api.practiceTasks(),extra);
