@@ -172,7 +172,7 @@ function check(){const s=state(),t=task();if(s.checked||!t)return;const inp=elid
  else{const q=s.queue.find(q=>q.slot===slot);if(q)q.due=s.turns+3;else s.queue.push({task:act.task,slot,due:s.turns+3});s.errors++}
  s.checked=true;s.last={ok:r.ok,slot};persist();render();}
 function next(){const s=state();if(!s.checked)return;cancelAudio();s.draft='';s.checked=false;s.last=null;s.active=null;showPrompt=false;persist();render()}
-function setPhase(phase){cancelAudio();state().phase=phase;showPrompt=false;showForms=false;quickRef=null;oralMode=false;persist();render()}
+function setPhase(phase){clearFormView();cancelAudio();state().phase=phase;showPrompt=false;showForms=false;quickRef=null;oralMode=false;persist();render()}
 function restart(){cancelAudio();saved[lang][idx]=initial();persist();render()}
 function sectionHeading(label,number){const line=el('div','step');line.append(el('span','',label),el('span','',number));root.append(line)}
 function speaker(word,langCode,description){const b=el('button','sound-btn','▶');b.type='button';b.setAttribute('aria-label','Послушать: '+(description||word));b.addEventListener('click',()=>speak(word,langCode,0.68));return b}
@@ -230,8 +230,83 @@ function renderWords(){const d=cur();if(lang==='es'&&idx===0){renderFirstCards(d
  card.append(vocabList([['Существительные · 10',d.nouns],['Прилагательные · 10',d.adjectives],['Глаголы · 10',d.verbs]]));root.append(card);
  root.append(button('К спряжению '+d.focus+' →',()=>setPhase('forms'),'primary'));
  root.append(el('p','note',idx===1?'В упражнениях используются слова обоих уроков.':'Следующий шаг — спряжение одного глагола, а затем перевод предложений.'));}
+const FORM_PRACTICE_KEY='lingua-daily-conjugations-v1';
+function formParts(pair){
+ const phrase=pair[0].trim(),split=phrase.lastIndexOf(' ');
+ return {subject:phrase.slice(0,split),verb:phrase.slice(split+1),translation:pair[1]};
+}
+function formAnswer(value,pair){
+ const {subject,verb}=formParts(pair);
+ const raw=String(value||'').trim().normalize('NFC').replace(/\s+/g,' ');
+ const normalized=raw.toLocaleLowerCase('es');
+ const expected=verb.toLocaleLowerCase('es'),full=(subject+' '+verb).toLocaleLowerCase('es');
+ return normalized===expected||normalized===full;
+}
+function newFormRound(length){return {pending:Array.from({length},(_,i)=>i),correct:[],attempts:0,errors:0}}
+function validFormRound(round,length){
+ if(!round||!Array.isArray(round.pending)||!Array.isArray(round.correct))return false;
+ const combined=[...round.pending,...round.correct];
+ return combined.length===length&&new Set(combined).size===length&&combined.every(i=>Number.isInteger(i)&&i>=0&&i<length)
+ &&Number.isInteger(round.attempts)&&round.attempts>=round.correct.length&&Number.isInteger(round.errors)&&round.errors>=0&&round.errors<=round.attempts;
+}
+function advanceFormRound(round,ok){
+ if(!round.pending.length)return round;
+ const [current,...rest]=round.pending;
+ return {pending:ok?rest:[...rest,current],correct:ok?[...round.correct,current]:[...round.correct],attempts:round.attempts+1,errors:round.errors+(ok?0:1)};
+}
+let formRounds={};
+try{
+ const stored=JSON.parse(localStorage.getItem(FORM_PRACTICE_KEY)||'{}');
+ if(stored&&typeof stored==='object'&&!Array.isArray(stored)){
+  for(const language of ['es','en'])for(let n=0;n<curriculum[language].length;n++){
+   const k=language+':'+n;
+   if(validFormRound(stored[k],curriculum[language][n].forms.length))formRounds[k]=stored[k];
+  }
+ }
+}catch(e){}
+let formDrillOpen=false,formDrillFeedback=null,formDraft='';
+function formRoundKey(){return lang+':'+idx}
+function getFormRound(){
+ const key=formRoundKey();if(!validFormRound(formRounds[key],cur().forms.length))formRounds[key]=newFormRound(cur().forms.length);
+ return formRounds[key];
+}
+function saveFormRounds(){try{localStorage.setItem(FORM_PRACTICE_KEY,JSON.stringify(formRounds))}catch(e){elid('status').textContent='Не удалось сохранить спряжения.'}}
+function clearFormView(){formDrillOpen=false;formDrillFeedback=null;formDraft=''}
+function renderFormDrill(){
+ const d=cur(),round=getFormRound();
+ sectionHeading('Спряжение · '+d.focus,round.correct.length+' / '+d.forms.length);
+ root.append(el('h1','','Напиши форму глагола'));
+ root.append(el('p','lead','Ошибочные формы возвращаются в конец очереди. Ударения и окончания проверяются точно.'));
+ const panel=el('div','panel');
+ if(formDrillFeedback){
+  const fb=formDrillFeedback,parts=formParts(fb.pair);
+  const info=el('div','feedback'+(fb.ok?' good':''));
+  info.append(el('strong','',fb.ok?'Правильно!':'Нужно повторить'),el('div','foreign',fb.pair[0]),el('span','',parts.translation));
+  info.append(speaker(parts.verb,locale()));
+  panel.append(info,button('Далее →',()=>{formDrillFeedback=null;formDraft='';render()},'primary'));
+ }else if(!round.pending.length){
+  panel.append(el('h1','','Все формы выучены'),el('p','lead','Ошибок за эту тренировку: '+round.errors));
+  panel.append(button('К предложениям →',()=>setPhase('practice'),'primary'));
+  panel.append(button('Повторить спряжение',()=>{formRounds[formRoundKey()]=newFormRound(d.forms.length);saveFormRounds();formDraft='';render()},'minilink'));
+ }else{
+  const pair=d.forms[round.pending[0]],parts=formParts(pair);
+  panel.append(el('div','text-prompt',parts.subject+' …'),el('p','lead',parts.translation));
+  const label=el('label','answer-label','Форма глагола '+d.focus);label.htmlFor='form-answer';
+  const input=el('input','answer');input.id='form-answer';input.type='text';input.lang=lang;input.autocomplete='off';input.spellcheck=false;input.setAttribute('autocapitalize','none');input.value=formDraft;panel.append(label,input);
+  const submit=()=>{
+   const value=input.value.trim();if(!value){elid('status').textContent='Напиши форму глагола.';return}
+   const ok=formAnswer(value,pair);formRounds[formRoundKey()]=advanceFormRound(round,ok);formDrillFeedback={pair,ok};formDraft='';saveFormRounds();render();
+  };
+  input.addEventListener('input',()=>{formDraft=input.value.slice(0,100)});
+  input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();submit()}});
+  panel.append(button('Проверить',submit,'primary'));
+ }
+ root.append(panel);
+ root.append(button('← Таблица спряжения',()=>{clearFormView();render()},'minilink'));
+}
 function renderForms(){
- const d=cur();sectionHeading('Урок '+(idx+1)+' · глагол','1 из 10');root.append(el('h1','',d.focus));root.append(el('p','lead','Изучаем формы только этого глагола. Другие глаголы пока остаются в начальной форме.'));
+ if(formDrillOpen){renderFormDrill();return}
+ const d=cur();sectionHeading('Урок '+(idx+1)+' · глагол','Спряжение');root.append(el('h1','',d.focus));root.append(el('p','lead','Изучаем формы только этого глагола. Другие глаголы пока остаются в начальной форме.'));
  const card=el('div','panel'),list=el('div','form-list');
  const grouping=lang==='es'?[[0],[1],[2,3,4],[5,6],[7,8],[9,10,11]]:[[0],[1],[2,3],[4],[5]];
  for(const ids of grouping){const pairs=ids.map(i=>d.forms[i]);if(pairs.some(v=>!v))continue;const formWord=pairs[0][0].trim().split(/\s+/).slice(-1)[0];const names=pairs.map(x=>x[0].trim().split(/\s+/).slice(0,-1).join(' ')).join(' · ');
@@ -241,8 +316,9 @@ function renderForms(){
  const all=[...(idx===1?curriculum[lang][0].helpers:[]),...d.helpers];
  for(const [w,ru] of all){const item=el('span','helper-item');item.append(el('strong','',w+' '),el('span','',ru+';'));helpers.append(item)}
  card.append(helpers);root.append(card);root.append(el('p','note',d.note));
- root.append(button('Начать перевод предложений →',()=>setPhase('practice'),'primary'));
- root.append(button('← К 30 словам',()=>setPhase('words'),'minilink'));}
+ const round=getFormRound();root.append(button('Тренировать спряжение · '+round.correct.length+'/'+d.forms.length+' →',()=>{formDrillOpen=true;render()},'primary'));
+ root.append(button('Начать перевод предложений →',()=>setPhase('practice'),'minilink'));
+ root.append(button('← К словам',()=>setPhase('words'),'minilink'));}
 function renderProgress(s){
  const green=count(s),red=s.slots.length-green;
  sectionHeading('До автоматизма · урок '+(idx+1),green+' / '+MAX);
@@ -315,7 +391,7 @@ function renderSpanishReference(kind){
  root.append(page);
 }
 function openReference(kind){
- if(lang!=='es'||!['numbers','colors'].includes(kind))return;
+ if(lang!=='es'||!['numbers','colors'].includes(kind))return;clearFormView();
  endDialogue();cancelAudio();oralMode=false;voiceReviewMode=false;pendingVoiceProposals=[];quickRef=null;referencePage=kind;render();
 }
 function render(){elid('pick-lang').value=lang;syncReferenceOptions();elid('pick-lesson').value=referencePage||String(idx);root.replaceChildren();elid('status').textContent='';
@@ -333,8 +409,8 @@ function render(){elid('pick-lang').value=lang;syncReferenceOptions();elid('pick
   root.append(panel);
  }
  if(s.phase==='words')renderWords();else if(s.phase==='forms')renderForms();else renderPractice();}
-function switchLesson(n){if(!Number.isInteger(n)||n<0||n>=curriculum[lang].length)return;referencePage=null;endDialogue();cancelAudio();idx=n;showPrompt=false;showForms=false;quickRef=null;heardResult='';oralError='';pendingVoiceProposals=[];voiceReviewMode=false;persist();render()}
-elid('pick-lang').addEventListener('change',e=>{endDialogue();cancelAudio();lang=elid('pick-lang').value;referencePage=null;showPrompt=false;quickRef=null;heardResult='';oralError='';pendingVoiceProposals=[];voiceReviewMode=false;persist();render()});
+function switchLesson(n){if(!Number.isInteger(n)||n<0||n>=curriculum[lang].length)return;referencePage=null;clearFormView();endDialogue();cancelAudio();idx=n;showPrompt=false;showForms=false;quickRef=null;heardResult='';oralError='';pendingVoiceProposals=[];voiceReviewMode=false;persist();render()}
+elid('pick-lang').addEventListener('change',e=>{endDialogue();cancelAudio();lang=elid('pick-lang').value;referencePage=null;clearFormView();showPrompt=false;quickRef=null;heardResult='';oralError='';pendingVoiceProposals=[];voiceReviewMode=false;persist();render()});
 elid('pick-lesson').addEventListener('change',()=>{const value=elid('pick-lesson').value;if(['numbers','colors'].includes(value))openReference(value);else switchLesson(Number(value))});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelAudio();if(dialogueCall||dialogueJoining){endDialogue();dialogueStatus='Разговор завершён при сворачивании приложения.';render()}}});window.addEventListener('pagehide',()=>{cancelAudio();endDialogue()});
 
@@ -618,7 +694,8 @@ function toggleDialogueMic(){
  render();
 }
 function toggleOral(on){
- if(oralMode===on)return; // Tapping an already-selected tab must not hang up a call.
+ if(oralMode===on)return;
+ clearFormView(); // Tapping an already-selected tab must not hang up a call.
  endDialogue();cancelAudio();oralMode=on;quickRef=null;showPrompt=false;voiceReviewMode=false;
  pendingVoiceProposals=[];dialogueTranscript=[];render();
 }
@@ -675,7 +752,7 @@ elid('mode-words').addEventListener('click',()=>{toggleOral(false);setPhase('wor
 elid('mode-write').addEventListener('click',()=>{toggleOral(false);setPhase('practice')});
 elid('mode-speak').addEventListener('click',()=>toggleOral(true));
 
-window.LinguaPreviewQA={curriculum,spanishNumbers,spanishColors,openReference,firstSpanishMnemonics,firstCardWords,firstCardDeck,updateFirstCard,moveFirstCard,state:()=>saved,assess,ensureActive,check,next,count,setPhase,switchLesson,MAX,renderDialogue,showQuickReference,pendingVoiceCount,offerVoiceMistake,confirmVoiceProposal,checkVoiceReview,nextVoiceReview,startVoiceReview,deleteVoiceReview};
+window.LinguaPreviewQA={curriculum,spanishNumbers,spanishColors,openReference,firstSpanishMnemonics,firstCardWords,firstCardDeck,updateFirstCard,moveFirstCard,formParts,formAnswer,newFormRound,validFormRound,advanceFormRound,state:()=>saved,assess,ensureActive,check,next,count,setPhase,switchLesson,MAX,renderDialogue,showQuickReference,pendingVoiceCount,offerVoiceMistake,confirmVoiceProposal,checkVoiceReview,nextVoiceReview,startVoiceReview,deleteVoiceReview};
 persist();render();
 
 </script></body></html>
