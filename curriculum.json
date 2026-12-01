@@ -1347,6 +1347,408 @@
           "Nosotros podemos ir en tren a una ciudad grande y comprar comida.",
           "",
           ""
+        ],
+        [
+          "Я могу искать работу в городе.",
+          "Yo puedo buscar trabajo en la ciudad.",
+          "",
+          ""
+        ],
+        [
+          "Ты можешь купить новую машину.",
+          "Tú puedes comprar un coche nuevo.",
+          "",
+          ""
+        ],
+        [
+          "Она может приготовить еду дома.",
+          "Ella puede hacer comida en casa.",
+          "",
+          ""
+        ],
+        [
+          "Он может поехать в школу на машине.",
+          "Él puede ir a la escuela en coche.",
+          "",
+          ""
+        ],
+        [
+          "Мы можем прийти в офис утром.",
+          "Nosotros podemos venir a la oficina por la mañana.",
+          "",
+          ""
+        ],
+        [
+          "Вы можете выйти из дома сейчас.",
+          "Vosotros podéis salir de casa ahora.",
+          "",
+          "неформально, обращение к нескольким людям"
+        ],
+        [
+          "Они могут заплатить за еду.",
+          "Ellos pueden pagar la comida.",
+          "",
+          ""
+        ],
+        [
+          "Я не могу прийти сегодня.",
+          "Yo no puedo venir hoy.",
+          "",
+          ""
+        ],
+        [
+          "Ты не можешь купить дорогую машину.",
+          "Tú no puedes comprar un coche caro.",
+          "",
+          ""
+        ],
+        [
+          "Она не может выйти из офиса.",
+          "Ella no puede salir de la oficina.",
+          "",
+          ""
+        ],
+        [
+          "Он не может пойти в школу утром.",
+          "Él no puede ir a la escuela por la mañana.",
+          "",
+          ""
+        ],
+        [
+          "Мы не можем заплатить за дом.",
+          "Nosotros no podemos pagar la casa.",
+          "",
+          ""
+        ],
+        [
+          "Вы не можете работать ночью.",
+          "Vosotros no podéis trabajar por la noche.",
+          "",
+          "неформально, обращение к нескольким людям"
+        ],
+        [
+          "Они не могут приехать на поезде.",
+          "Ellos no pueden venir en tren.",
+          "",
+          ""
+        ],
+        [
+          "Ты можешь поискать мой автомобиль?",
+          "¿Puedes buscar mi coche?",
+          "",
+          ""
+        ],
+        [
+          "Ты можешь заплатить за еду?",
+          "¿Puedes pagar la comida?",
+          "",
+          ""
+        ],
+        [
+          "Она может взять еду в школу?",
+          "¿Puede ella llevar comida a la escuela?",
+          "",
+          ""
+        ],
+        [
+          "Он может приехать сегодня вечером?",
+          "¿Puede él venir esta tarde?",
+          "",
+          ""
+        ],
+        [
+          "Мы можем пойти в этот магазин?",
+          "¿Podemos ir a esta tienda?",
+          "",
+          ""
+        ],
+        [
+          "Вы можете поехать на поезде?",
+          "¿Podéis ir en tren?",
+          "",
+          "неформально, обращение к нескольким людям"
+        ],
+        [
+          "Они могут выйти из дома утром?",
+          "¿Pueden ellos salir de casa por la mañana?",
+          "",
+          ""
+        ],
+        [
+          "Я хочу искать работу в офисе.",
+          "Yo quiero buscar trabajo en una oficina.",
+          "",
+          ""
+        ],
+        [
+          "Ты хочешь заплатить за машину.",
+          "Tú quieres pagar el coche.",
+          "",
+          ""
+        ],
+        [
+          "Она хочет выйти из дома.",
+          "Ella quiere salir de casa.",
+          "",
+          ""
+        ],
+        [
+          "Он хочет взять еду в школу.",
+          "Él quiere llevar comida a la escuela.",
+          "",
+          ""
+        ],
+        [
+          "Мы хотим поехать в город на поезде.",
+          "Nosotros queremos ir a la ciudad en tren.",
+          "",
+          ""
+        ],
+        [
+          "Вы хотите приготовить простую еду.",
+          "Vosotros queréis hacer comida simple.",
+          "",
+          "неформально, обращение к нескольким людям"
+        ],
+        [
+          "Они хотят купить элегантную машину.",
+          "Ellos quieren comprar un coche elegante.",
+          "",
+          ""
+        ],
+        [
+          "Я хочу купить машину, но не могу.",
+          "Quiero comprar un coche, pero no puedo.",
+          "",
+          ""
+        ],
+        [
+          "Ты хочешь работать, но не можешь прийти сегодня.",
+          "Quieres trabajar, pero no puedes venir hoy.",
+          "",
+          ""
+        ],
+        [
+          "Она хочет купить дом, но не может заплатить за дом.",
+          "Quiere comprar una casa, pero no puede pagar la casa.",
+          "",
+          ""
+        ],
+        [
+          "Он хочет жить здесь, но не может работать в этом городе.",
+          "Quiere vivir aquí, pero no puede trabajar en esta ciudad.",
+          "",
+          ""
+        ],
+        [
+          "Мы хотим поехать в город, но не можем поехать на машине.",
+          "Queremos ir a la ciudad, pero no podemos ir en coche.",
+          "",
+          ""
+        ],
+        [
+          "Вы хотите выйти из дома, но не можете.",
+          "Queréis salir de casa, pero no podéis.",
+          "",
+          "неформально, обращение к нескольким людям"
+        ],
+        [
+          "Они хотят купить еду, но у них недостаточно денег.",
+          "Quieren comprar comida, pero no tienen suficiente dinero.",
+          "",
+          ""
+        ],
+        [
+          "Я могу взять еду для моей семьи.",
+          "Puedo llevar comida para mi familia.",
+          "",
+          ""
+        ],
+        [
+          "Ты можешь купить еду для своей подруги.",
+          "Puedes comprar comida para tu amiga.",
+          "",
+          ""
+        ],
+        [
+          "Она может искать деньги дома.",
+          "Ella puede buscar dinero en casa.",
+          "",
+          ""
+        ],
+        [
+          "Он может купить дешёвую машину и поехать в город.",
+          "Él puede comprar un coche barato e ir a la ciudad.",
+          "",
+          ""
+        ],
+        [
+          "Мы можем пойти в особенный магазин.",
+          "Podemos ir a una tienda especial.",
+          "",
+          ""
+        ],
+        [
+          "Вы можете искать огромный дом.",
+          "Podéis buscar una casa enorme.",
+          "",
+          "неформально, обращение к нескольким людям"
+        ],
+        [
+          "Они могут искать другой офис.",
+          "Pueden buscar una oficina diferente.",
+          "",
+          ""
+        ],
+        [
+          "Я могу приготовить простую еду для друга.",
+          "Puedo hacer comida simple para un amigo.",
+          "",
+          ""
+        ],
+        [
+          "Ты можешь иметь достаточно времени для семьи.",
+          "Puedes tener suficiente tiempo para tu familia.",
+          "",
+          ""
+        ],
+        [
+          "Она может работать в популярном магазине.",
+          "Ella puede trabajar en una tienda popular.",
+          "",
+          ""
+        ],
+        [
+          "Он может говорить с любезной женщиной.",
+          "Él puede hablar con una mujer amable.",
+          "",
+          ""
+        ],
+        [
+          "Мы можем купить обычную машину.",
+          "Podemos comprar un coche normal.",
+          "",
+          ""
+        ],
+        [
+          "Вы можете учиться с умным другом.",
+          "Podéis estudiar con un amigo inteligente.",
+          "",
+          "неформально, обращение к нескольким людям"
+        ],
+        [
+          "Они могут пойти в большую школу.",
+          "Pueden ir a una escuela grande.",
+          "",
+          ""
+        ],
+        [
+          "Я могу посмотреть на элегантную машину.",
+          "Puedo mirar un coche elegante.",
+          "",
+          ""
+        ],
+        [
+          "Ты можешь прийти в мой офис.",
+          "Puedes venir a mi oficina.",
+          "",
+          ""
+        ],
+        [
+          "Она может выйти из школы и пойти домой.",
+          "Ella puede salir de la escuela e ir a casa.",
+          "",
+          ""
+        ],
+        [
+          "Он может работать в новом офисе.",
+          "Él puede trabajar en una oficina nueva.",
+          "",
+          ""
+        ],
+        [
+          "Мы можем купить еду в маленьком магазине.",
+          "Podemos comprar comida en una tienda pequeña.",
+          "",
+          ""
+        ],
+        [
+          "Вы можете взять деньги с собой.",
+          "Podéis llevar dinero.",
+          "",
+          "неформально, обращение к нескольким людям"
+        ],
+        [
+          "Они могут прийти в мой дом вечером.",
+          "Pueden venir a mi casa por la tarde.",
+          "",
+          ""
+        ],
+        [
+          "Я не хочу платить за дорогую машину.",
+          "No quiero pagar un coche caro.",
+          "",
+          ""
+        ],
+        [
+          "Ты не хочешь выходить из дома ночью.",
+          "No quieres salir de casa por la noche.",
+          "",
+          ""
+        ],
+        [
+          "Она не хочет работать в огромном офисе.",
+          "Ella no quiere trabajar en una oficina enorme.",
+          "",
+          ""
+        ],
+        [
+          "Он не хочет покупать обычную машину.",
+          "Él no quiere comprar un coche normal.",
+          "",
+          ""
+        ],
+        [
+          "Мы не хотим искать другой дом.",
+          "No queremos buscar una casa diferente.",
+          "",
+          ""
+        ],
+        [
+          "Вы не хотите ехать в маленький город.",
+          "No queréis ir a una ciudad pequeña.",
+          "",
+          "неформально, обращение к нескольким людям"
+        ],
+        [
+          "Они не хотят готовить еду вечером.",
+          "No quieren hacer comida por la tarde.",
+          "",
+          ""
+        ],
+        [
+          "Вы можете приехать на машине утром? (один человек)",
+          "¿Puede usted venir en coche por la mañana?",
+          "",
+          ""
+        ],
+        [
+          "Вы можете заплатить за машину сейчас? (один человек)",
+          "¿Puede usted pagar el coche ahora?",
+          "",
+          ""
+        ],
+        [
+          "Вы можете прийти в наш офис сегодня? (несколько человек, вежливо)",
+          "¿Pueden ustedes venir a nuestra oficina hoy?",
+          "",
+          ""
+        ],
+        [
+          "Вы можете купить еду в этом магазине? (несколько человек, вежливо)",
+          "¿Pueden ustedes comprar comida en esta tienda?",
+          "",
+          ""
         ]
       ]
     }
