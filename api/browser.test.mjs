@@ -12,10 +12,12 @@ function runApp({ store = new Map(), tokenOk = true, playbackBlocked = false, to
  const unschedule=timer=>timers.delete(timer?.id||timer);
  const fireTimer=(ms)=>{for(const [id,entry] of [...timers])if(entry.ms===ms){timers.delete(id);entry.fn()}};
  class El {
-  constructor(tag) { this.tag=tag;this.children=[];this.listeners={};this.classList={toggle(){}};this.textContent="";this.value=""; }
+  constructor(tag) { this.tag=tag;this.style={};this.children=[];this.listeners={};this.classList={toggle(){}};this.textContent="";this.value=""; }
   set id(value) { this._id=value;nodes[value]=this; }
   get id() { return this._id; }
-  append(...items) { this.children.push(...items); }
+  append(...items) { this.children.push(...items); for (const child of items) child.parent = this; }
+  get options() { return this.children; }
+  remove() { this.parent.children = this.parent.children.filter(child => child !== this); }
   replaceChildren(...items) { this.children=[...items]; }
   setAttribute(name,value) { this[name]=value; }
   addEventListener(name,cb) { this.listeners[name]=cb; }
@@ -46,6 +48,7 @@ function runApp({ store = new Map(), tokenOk = true, playbackBlocked = false, to
  };
  const document = {
   body:new El("body"),
+  querySelector:()=>nodes.modes??=new El("div"),
   createElement:tag=>new El(tag),
   getElementById:id=>(nodes[id]??=new El("div")),
   addEventListener(name,fn){listeners[name]=fn;}
@@ -70,14 +73,15 @@ function runApp({ store = new Map(), tokenOk = true, playbackBlocked = false, to
 
 test("typo is green, conjugation is red, queue survives reopening", () => {
  const store=new Map(),a=runApp({store});
+ const state=a.qa.state().es[0];
+ state.order = [20, 65, ...state.order.filter(task => task !== 20 && task !== 65)];
  a.qa.setPhase("practice");
- let state=a.qa.state().es[0];
- a.nodes.answer.value=a.qa.curriculum.es[0].tasks[state.active.task][1].replace("beber","bebr");
+ a.nodes.answer.value=a.qa.curriculum.es[0].tasks[state.active.task][1].replace("aprender","aprnder");
  a.qa.check();
  assert.equal(state.slots[0].status,"green");
  assert.equal(state.queue.length,0);
  a.qa.next();
- a.nodes.answer.value=a.qa.curriculum.es[0].tasks[state.active.task][1].replace("quieres","quiero");
+ a.nodes.answer.value=a.qa.curriculum.es[0].tasks[state.active.task][1].replace("Quieres","Quiero");
  a.qa.check();
  assert.equal(state.slots[1].status,"red");
  assert.equal(state.queue.length,1);
@@ -303,4 +307,42 @@ test("a reappearing mistake reopens completed voice practice", () => {
  assert.equal(a.qa.pendingVoiceCount(),0);
  a.qa.offerVoiceMistake(phrase);a.qa.confirmVoiceProposal(0);
  assert.equal(a.qa.pendingVoiceCount(),1);
+});
+
+test("Realtime connection timeout aborts the request and releases the microphone", async () => {
+ let resolveToken;
+ const tokenDeferred = {promise: new Promise(resolve => { resolveToken = resolve; })};
+ const a = runApp({tokenDeferred});
+ a.nodes["mode-speak"].listeners.click();
+ a.nodes["preview-code"].value = "preview";
+ a.nodes["preview-code"].listeners.input();
+ const joining = a.findText(a.nodes.app,"Начать разговор").listeners.click();
+ await Promise.resolve();
+ assert.equal(a.requests.length, 1);
+ a.fireTimer(30000);
+ assert.equal(a.requests[0].signal.aborted, true);
+ assert.equal(a.stats.stopped, 1);
+ assert.ok(a.findText(a.nodes.app,"Не удалось подключиться вовремя. Попробуй снова."));
+ resolveToken({ok:true,json:async()=>({value:"ek_late"})});
+ await joining;
+ assert.equal(a.requests.length, 1);
+});
+
+test("Realtime progress uses the lesson bank when the supplemental block is selected", async () => {
+ const a = runApp();
+ a.qa.setPhase("practice");
+ const main = a.qa.state().es[0];
+ a.nodes.answer.value = a.qa.curriculum.es[0].tasks[main.active.task][1];
+ a.qa.check();
+ a.qa.selectFirstBatch(1);
+ a.nodes.answer.value = "wrong";
+ a.qa.check();
+ a.nodes["mode-speak"].listeners.click();
+ a.nodes["preview-code"].value = "preview";
+ a.nodes["preview-code"].listeners.input();
+ await a.findText(a.nodes.app,"Начать разговор").listeners.click();
+ const {mastered, errors} = JSON.parse(a.requests[0].body);
+ assert.equal(mastered, 1);
+ assert.deepEqual(errors, []);
+ a.findText(a.nodes.app,"Завершить разговор").listeners.click();
 });

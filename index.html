@@ -635,7 +635,7 @@ function tutorChoice(card,labelText,id,key,options){
  card.append(select);
 }
 const MAX_PREVIEW_CALL_MS=10*60*1000;
-let dialogueTimeout=null,pendingDialogueStream=null,dialogueSoundBlocked=false;
+let dialogueTimeout=null,dialogueConnectTimer=null,dialogueAbort=null,pendingDialogueStream=null,dialogueSoundBlocked=false;
 const remoteDialogueAudio=document.createElement('audio');
 remoteDialogueAudio.autoplay=true;remoteDialogueAudio.playsInline=true;
 remoteDialogueAudio.setAttribute('aria-hidden','true');
@@ -649,6 +649,8 @@ function cleanCall(c){
 }
 function endDialogue(){
  ++dialogueAttempt;
+ if(dialogueConnectTimer!==null){clearTimeout(dialogueConnectTimer);dialogueConnectTimer=null}
+ dialogueAbort?.abort();dialogueAbort=null;
  if(dialogueTimeout!==null){clearTimeout(dialogueTimeout);dialogueTimeout=null}
  const connectedStream=dialogueCall?.stream;
  cleanCall(dialogueCall);dialogueCall=null;
@@ -694,11 +696,19 @@ async function startDialogue(){
   stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true},video:false});
   if(attempt!==dialogueAttempt){stream.getTracks().forEach(t=>t.stop());return}
   pendingDialogueStream=stream;
-  const errors=[...new Set(state().queue.map(q=>q.task))].slice(0,6);
-  const mastered=state().slots.filter(slot=>slot.status==='green').length;
+  const controller=new AbortController();dialogueAbort=controller;
+  dialogueConnectTimer=setTimeout(()=>{
+   if(attempt!==dialogueAttempt)return;
+   endDialogue();dialogueError='Не удалось подключиться вовремя. Попробуй снова.';render();
+  },30000);
+  dialogueConnectTimer?.unref?.();
+  // The token API resolves task indexes against the main lesson bank.
+  const lessonProgress=saved[lang][idx];
+  const errors=[...new Set(lessonProgress.queue.map(q=>q.task))].slice(0,6);
+  const mastered=lessonProgress.slots.filter(slot=>slot.status==='green').length;
   const tokenResponse=await fetch('/api/realtime/token',{
    method:'POST',headers:{'Content-Type':'application/json','X-Preview-Access':previewPasscode},
-   body:JSON.stringify({lang,lesson:idx,errors,mastered,...tutorPrefs})
+   body:JSON.stringify({lang,lesson:idx,errors,mastered,...tutorPrefs}),signal:controller.signal
   });
   if(!tokenResponse.ok){
    const hints={401:'Неверный код доступа.',403:'Сайт не допущен к голосовому серверу.',429:'Лимит голосовых подключений исчерпан.',503:'Голосовой сервер ещё не настроен.'};
@@ -708,7 +718,7 @@ async function startDialogue(){
   if(!token.value||typeof token.value!=='string')throw Error('Сервер не вернул временный ключ.');
   if(attempt!==dialogueAttempt)return;
   pc=new RTCPeerConnection();dialogueCall={pc,stream,channel:null};pendingDialogueStream=null;
-  pc.ontrack=e=>{if(attempt===dialogueAttempt){remoteDialogueAudio.srcObject=e.streams[0];remoteDialogueAudio.play().then(()=>{dialogueSoundBlocked=false}).catch(()=>{dialogueSoundBlocked=true;dialogueStatus='Браузер заблокировал звук. Нажми «Включить звук преподавателя».';render()})}};
+  pc.ontrack=e=>{if(attempt===dialogueAttempt){remoteDialogueAudio.srcObject=e.streams[0];remoteDialogueAudio.play().then(()=>{if(attempt===dialogueAttempt)dialogueSoundBlocked=false}).catch(()=>{if(attempt!==dialogueAttempt)return;dialogueSoundBlocked=true;dialogueStatus='Браузер заблокировал звук. Нажми «Включить звук преподавателя».';render()})}};
   pc.onconnectionstatechange=()=>{
    if(attempt!==dialogueAttempt)return;
    if(pc.connectionState==='failed'||pc.connectionState==='closed'){
@@ -720,6 +730,7 @@ async function startDialogue(){
   channel.onmessage=e=>onDialogueEvent(e,attempt);
   channel.onopen=()=>{
    if(attempt!==dialogueAttempt)return;
+   clearTimeout(dialogueConnectTimer);dialogueConnectTimer=null;
    dialogueJoining=false;dialogueStatus='На связи. Преподаватель слушает тебя.';render();
    if(dialogueTimeout!==null)clearTimeout(dialogueTimeout);
    dialogueTimeout=setTimeout(()=>{
@@ -730,8 +741,9 @@ async function startDialogue(){
    channel.send(JSON.stringify({type:'response.create',response:{}}));
   };
   const offer=await pc.createOffer();await pc.setLocalDescription(offer);
+  if(attempt!==dialogueAttempt)return;
   const answer=await fetch('https://api.openai.com/v1/realtime/calls',{
-   method:'POST',headers:{'Authorization':'Bearer '+token.value,'Content-Type':'application/sdp'},body:offer.sdp
+   method:'POST',headers:{'Authorization':'Bearer '+token.value,'Content-Type':'application/sdp'},body:offer.sdp,signal:controller.signal
   });
   if(!answer.ok)throw Error('OpenAI не принял голосовое подключение.');
   const sdp=await answer.text();
@@ -745,9 +757,11 @@ async function startDialogue(){
  }
 }
 function enableDialogueAudio(){
+ const attempt=dialogueAttempt;
  remoteDialogueAudio.play().then(()=>{
+  if(attempt!==dialogueAttempt)return;
   dialogueSoundBlocked=false;dialogueStatus='Звук преподавателя включён.';render()
- }).catch(()=>{dialogueSoundBlocked=true;dialogueError='Не удалось включить звук. Проверь режим звука и разрешения браузера.';render()});
+ }).catch(()=>{if(attempt!==dialogueAttempt)return;dialogueSoundBlocked=true;dialogueError='Не удалось включить звук. Проверь режим звука и разрешения браузера.';render()});
 }
 function toggleDialogueMic(){
  if(!dialogueCall)return;

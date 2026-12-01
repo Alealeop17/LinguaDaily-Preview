@@ -46,15 +46,16 @@ test("keeps case rules for English I and English", () => {
 test("keeps existing Spanish gender variants", () => {
   assert.equal(assess("Nosotras queremos leer.", "Nosotros queremos leer.", "es").ok,true);
 });
-test("only two modes remain and Russian assignment is immediately visible", () => {
+test("three modes are available and Russian assignment is immediately visible", () => {
+  assert.match(html,/id="mode-words">Слова<\/button>/);
   assert.match(html,/id="mode-write">Пишу<\/button>/);
-  assert.match(html,/id="mode-speak">Свободный диалог<\/button>/);
+  assert.match(html,/id="mode-speak">Разговорный<\/button>/);
   assert.doesNotMatch(html,/id="mode-speak">Говорю/);
   assert.match(html,/card\.append\(el\('div','text-prompt',t\[0\]/);
   assert.doesNotMatch(html,/Слушать на русском/);
 });
 test("preserves existing local progress key and original queue data shape", () => {
-  assert.match(html,/const KEY='lingua-daily-iphone-preview-v10'/);
+  assert.match(html,/const KEY='lingua-daily-iphone-preview-v11'/);
   assert.match(html,/slots:\[\],queue:\[\],cursor:0,turns:0,errors:0/);
   assert.match(html,/s\.queue\.push\(\{task:act\.task,slot,due:s\.turns\+3\}\)/);
 });
