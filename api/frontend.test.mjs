@@ -144,3 +144,55 @@ test("card navigation wraps and restores progress from storage",()=>{
  api.moveFirstCard(1,60);
  assert.equal(api.getIndex(),0);
 });
+
+const formStart=script.indexOf("function formParts(");
+const formEnd=script.indexOf("let formRounds={}");
+assert.ok(formStart>=0&&formEnd>formStart);
+const conjugations=new Script(script.slice(formStart,formEnd)+"\n({formParts,formAnswer,newFormRound,validFormRound,advanceFormRound});").runInNewContext();
+test("all existing Spanish and English conjugation forms accept correct answers",()=>{
+ const data=JSON.parse(script.match(/const curriculum=(.+);/)[1]);
+ for(const lessons of Object.values(data))for(const lesson of lessons)for(const pair of lesson.forms){
+  assert.equal(conjugations.formAnswer(pair[0],pair),true,pair[0]);
+  assert.equal(conjugations.formAnswer(conjugations.formParts(pair).verb,pair),true,pair[0]);
+  assert.equal(conjugations.formAnswer("",pair),false);
+ }
+});
+test("conjugation drill checks Spanish accents and grammatical endings",()=>{
+ assert.equal(conjugations.formAnswer("queréis",["vosotros queréis","вы хотите"]),true);
+ assert.equal(conjugations.formAnswer("quereis",["vosotros queréis","вы хотите"]),false);
+ assert.equal(conjugations.formAnswer("quiero",["tú quieres","ты хочешь"]),false);
+ assert.equal(conjugations.formAnswer("want",["he wants","он хочет"]),false);
+});
+test("incorrect forms return to the queue and correct ones leave it",()=>{
+ let round=conjugations.newFormRound(3);
+ round=conjugations.advanceFormRound(round,false);
+ assert.equal(round.pending.join(","),"1,2,0");
+ for(let i=0;i<3;i++)round=conjugations.advanceFormRound(round,true);
+ assert.equal(round.pending.length,0);
+ assert.equal(round.correct.length,3);
+ assert.equal(round.attempts,4);
+ assert.equal(round.errors,1);
+ assert.equal(conjugations.validFormRound(round,3),true);
+ assert.equal(conjugations.validFormRound({pending:[0,0],correct:[],attempts:0,errors:0},2),false);
+});
+test("first Spanish lesson offers two distinct hundred-sentence batches",()=>{
+ const data=JSON.parse(script.match(/const curriculum=(.+);/)[1]);
+ const extra=JSON.parse(script.match(/const firstLessonExtraTasks=(.+);/)[1]);
+ assert.equal(data.es[0].tasks.length,100);
+ assert.equal(extra.length,100);
+ for(const index of [0,1])assert.equal(new Set([...data.es[0].tasks,...extra].map(x=>x[index].toLowerCase())).size,200);
+});
+test("the two first-lesson batches preserve independent drafts after switching and reloading",()=>{
+ const data=JSON.parse(script.match(/const curriculum=(.+);/)[1]);
+ const extra=JSON.parse(script.match(/const firstLessonExtraTasks=(.+);/)[1]);
+ const memory=new Map();
+ const localStorage={getItem:k=>memory.get(k)??null,setItem:(k,v)=>memory.set(k,v)};
+ const from=script.indexOf("const MAX=100"),to=script.indexOf("function el(t,cls,txt)");
+ assert.ok(from>=0&&to>from);
+ const boot=()=>new Script(script.slice(from,to)+"\n({saved,state,practiceTasks,selectFirstBatch,persist});").runInNewContext({curriculum:data,firstLessonExtraTasks:extra,localStorage,document:{getElementById:()=>({})},KEY:"lingua-daily-iphone-preview-v11",cancelAudio:()=>{},clearFormView:()=>{},render:()=>{}});
+ let api=boot();api.state().draft="first";api.persist();api.selectFirstBatch(1);api.state().draft="second";api.persist();
+ api.selectFirstBatch(0);assert.equal(api.state().draft,"first");assert.equal(api.practiceTasks(),data.es[0].tasks);
+ api.selectFirstBatch(1);assert.equal(api.practiceTasks(),extra);
+ api=boot();assert.equal(api.saved.firstBatch,1);assert.equal(api.state().draft,"second");
+ api.selectFirstBatch(0);assert.equal(api.state().draft,"first");
+});
