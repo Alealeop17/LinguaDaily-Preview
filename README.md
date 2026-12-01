@@ -36,7 +36,7 @@ The automated suite exercises the HTTP token endpoint with mocked OpenAI respons
 
 ## Netlify preparation
 
-Run `npm run build:static` and use `dist` as the publish directory for a static preview. The build outputs the web page, Netlify headers and robots policy. The shipped headers disable microphone access and network connections in the static build. Static hosting supports words, conjugation and written practice. Voice tutoring needs a separately configured same-origin token endpoint and matching security headers. A full Netlify release with Realtime would require a server-side integration and a review of rate limiting across instances.
+Run `npm run build:static` and use `dist` as the publish directory for a static preview. The build outputs the web page, Netlify headers and robots policy. The shipped headers disable microphone access and network connections in the static build. Static hosting supports words, conjugation and written practice. The conversation tab explains that voice tutoring needs a server and omits the access-code and microphone controls. Enabling voice tutoring on Netlify requires a separately configured same-origin token endpoint, matching security headers and a voice-enabled build. A full Netlify release with Realtime would require a server-side integration and a review of rate limiting across instances.
 
 Confirm the production origin and the actual Netlify build settings before enabling a deployment. Browser progress belongs to its origin. Version 12 saves the exercise bank with each block. When a bank changes, progress, queued mistakes and the open draft follow uniquely matching, unchanged exercises. A changed or removed exercise requires fresh practice. Each block is restored independently.
 

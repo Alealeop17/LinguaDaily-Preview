@@ -1,6 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { readFileSync } from "node:fs";
+import { mkdtemp, readdir, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { pathToFileURL } from "node:url";
+import { buildStatic } from "./build-static.mjs";
 
 const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 const code = html.match(/<script>([\s\S]*?)<\/script>/)?.[1];
@@ -429,4 +434,32 @@ test("v11 saves remain available when importing compatible current progress", ()
  assert.equal(reopened.qa.state().es[0].active.task, legacy.es[0].active.task);
  assert.equal(store.get(legacyKey), raw);
  assert.equal(reopened.qa.state().es[0].bank.length, 100);
+});
+
+
+test("the Netlify artifact offers written practice and explains why voice is unavailable", async () => {
+ const dir = await mkdtemp(join(tmpdir(), "lingua-static-"));
+ const publishDir = pathToFileURL(dir + "/");
+ try {
+  await buildStatic(publishDir);
+  assert.deepEqual((await readdir(dir)).sort(), ["_headers", "index.html", "robots.txt"]);
+  const page = readFileSync(new URL("index.html", publishDir), "utf8");
+  const appCode = page.match(/<script>([\s\S]*?)<\/script>/)?.[1];
+  assert.ok(appCode);
+  const a = runApp({appCode});
+  a.nodes["mode-speak"].listeners.click();
+  assert.ok(a.findText(a.nodes.app,"Для голосового разговора нужна версия приложения с голосовым сервером."));
+  assert.equal(a.findText(a.nodes.app,"Начать разговор"), null);
+  assert.equal(a.nodes["preview-code"], undefined);
+  assert.equal(a.stats.mic, 0);
+  assert.deepEqual(a.requests, []);
+
+  a.nodes["mode-write"].listeners.click();
+  a.nodes.answer.value = "wrong answer";
+  a.qa.check();
+  assert.equal(a.qa.state().es[0].slots[0].status, "red");
+  assert.equal(a.qa.state().es[0].queue.length, 1);
+ } finally {
+  await rm(dir, {recursive:true, force:true});
+ }
 });
