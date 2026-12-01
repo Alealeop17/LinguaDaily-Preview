@@ -6,7 +6,7 @@ Standalone learning preview for Spanish and English. Changes are developed on a 
 
 - **Слова** — vocabulary and mnemonic cards. The decks with associations store position and review marks separately by language and lesson.
 - **Пишу** — conjugation drills and sentence translation. Grammar mistakes return to their respective review queues. Spanish lesson 1 has two independent blocks of 100 sentences. Written progress uses the `lingua-daily-iphone-preview-v12` browser storage key.
-- **Разговорный** — live voice tutoring through OpenAI Realtime and WebRTC. The preview has a ten-minute call limit, an explicit audio recovery button and automatic microphone cleanup when the page goes into the background. Recent transcripts stay in page memory.
+- **Разговорный** — live voice tutoring through OpenAI Realtime and WebRTC. The preview has a ten-minute call limit, an explicit audio recovery button and automatic microphone cleanup when the page goes into the background. A brief network interruption pauses the microphone while the connection recovers. The call closes if the connection stays unavailable for eight seconds. Recent transcripts stay in page memory.
 
 Manual word playback uses voices installed on the device. Voice selection is saved per language, with a shared playback speed. Realtime uses separate style, voice and speed settings. The preview access code stays in page memory, and voice corrections enter written review after the learner confirms them.
 

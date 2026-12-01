@@ -29,8 +29,9 @@ function runApp({ store = new Map(), appCode = code, tokenOk = true, playbackBlo
   play() { stats.playback++;return playbackBlocked&&stats.playback===1?Promise.reject(new Error('NotAllowed')):Promise.resolve(); }
  }
  class Peer {
+  constructor() { stats.peer = this; }
   addTrack() {}
-  createDataChannel() { this.channel={readyState:"open",send:data=>events.push(JSON.parse(data)),close(){this.readyState="closed"}};stats.channel=this.channel;return this.channel; }
+  createDataChannel() { this.channel={readyState:"open",send:data=>events.push(JSON.parse(data)),close(){this.readyState="closed";this.onclose?.()}};stats.channel=this.channel;return this.channel; }
   async createOffer() { return {sdp:"v=0 mock offer"}; }
   async setLocalDescription() {}
   async setRemoteDescription() {
@@ -462,4 +463,60 @@ test("the Netlify artifact offers written practice and explains why voice is una
  } finally {
   await rm(dir, {recursive:true, force:true});
  }
+});
+
+async function startTestCall() {
+ const a = runApp();
+ a.nodes["mode-speak"].listeners.click();
+ a.nodes["preview-code"].value = "preview";
+ a.nodes["preview-code"].listeners.input();
+ await a.findText(a.nodes.app,"Начать разговор").listeners.click();
+ return a;
+}
+
+test("a brief WebRTC interruption pauses the microphone and recovers without a new token", async () => {
+ const a = await startTestCall();
+ const peer = a.stats.peer;
+ peer.connectionState = "disconnected";
+ peer.onconnectionstatechange();
+ assert.equal(a.track.enabled, false);
+ assert.ok(a.findText(a.nodes.app,"Связь прервалась. Ждём восстановления соединения…"));
+ peer.connectionState = "connected";
+ peer.onconnectionstatechange();
+ a.fireTimer(8000);
+ assert.equal(a.track.enabled, true);
+ assert.equal(a.stats.stopped, 0);
+ assert.equal(a.requests.length, 2);
+
+ a.findText(a.nodes.app,"Выключить микрофон").listeners.click();
+ peer.connectionState = "disconnected";
+ peer.onconnectionstatechange();
+ peer.connectionState = "connected";
+ peer.onconnectionstatechange();
+ assert.equal(a.track.enabled, false, "Reconnect must honor manual mute");
+ a.findText(a.nodes.app,"Завершить разговор").listeners.click();
+});
+
+test("persistent ICE interruption frees the microphone and offers a fresh call", async () => {
+ const a = await startTestCall();
+ const peer = a.stats.peer;
+ peer.iceConnectionState = "disconnected";
+ peer.oniceconnectionstatechange();
+ a.fireTimer(8000);
+ assert.equal(a.stats.stopped, 1);
+ assert.equal(a.stats.closed, 1);
+ assert.ok(a.findText(a.nodes.app,"Голосовое соединение прервано. Можно начать разговор заново."));
+ assert.ok(a.findText(a.nodes.app,"Начать разговор"));
+ peer.iceConnectionState = "completed";
+ peer.oniceconnectionstatechange();
+ assert.equal(a.stats.stopped, 1);
+});
+
+test("a closed Realtime data channel ends the call even when transport is connected", async () => {
+ const a = await startTestCall();
+ a.stats.peer.connectionState = "connected";
+ a.stats.channel.close();
+ assert.equal(a.stats.stopped, 1);
+ assert.equal(a.stats.closed, 1);
+ assert.ok(a.findText(a.nodes.app,"Начать разговор"));
 });

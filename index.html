@@ -692,6 +692,8 @@ function tutorChoice(card,labelText,id,key,options){
  card.append(select);
 }
 const MAX_PREVIEW_CALL_MS=10*60*1000;
+const DIALOGUE_DISCONNECT_GRACE_MS=8000;
+let dialogueDisconnectTimer=null;
 let dialogueTimeout=null,dialogueConnectTimer=null,dialogueAbort=null,pendingDialogueStream=null,dialogueSoundBlocked=false;
 const remoteDialogueAudio=document.createElement('audio');
 remoteDialogueAudio.autoplay=true;remoteDialogueAudio.playsInline=true;
@@ -706,6 +708,7 @@ function cleanCall(c){
 }
 function endDialogue(){
  ++dialogueAttempt;
+ clearDialogueDisconnectTimer();
  if(dialogueConnectTimer!==null){clearTimeout(dialogueConnectTimer);dialogueConnectTimer=null}
  dialogueAbort?.abort();dialogueAbort=null;
  if(dialogueTimeout!==null){clearTimeout(dialogueTimeout);dialogueTimeout=null}
@@ -716,6 +719,32 @@ function endDialogue(){
  }
  pendingDialogueStream=null;dialogueJoining=false;dialogueSoundBlocked=false;
  dialogueMuted=false;dialogueStatus='';dialogueError='';
+}
+function clearDialogueDisconnectTimer(){
+ if(dialogueDisconnectTimer===null)return;
+ clearTimeout(dialogueDisconnectTimer);dialogueDisconnectTimer=null;
+}
+function updateDialogueMicrophone(){
+ dialogueCall?.stream.getAudioTracks().forEach(track=>track.enabled=!dialogueMuted&&dialogueDisconnectTimer===null);
+}
+function failDialogueConnection(attempt){
+ if(attempt!==dialogueAttempt)return;
+ endDialogue();dialogueError='Голосовое соединение прервано. Можно начать разговор заново.';render();
+}
+function watchDialogueConnection(pc,attempt){
+ if(attempt!==dialogueAttempt)return;
+ const state=pc.connectionState??pc.iceConnectionState;
+ if(state==='failed'||state==='closed'){failDialogueConnection(attempt);return}
+ if(state==='disconnected'&&dialogueDisconnectTimer===null){
+  dialogueDisconnectTimer=setTimeout(()=>failDialogueConnection(attempt),DIALOGUE_DISCONNECT_GRACE_MS);
+  dialogueDisconnectTimer?.unref?.();
+  updateDialogueMicrophone();
+  render();
+ }else if((state==='connected'||state==='completed')&&dialogueDisconnectTimer!==null){
+  clearDialogueDisconnectTimer();
+  updateDialogueMicrophone();
+  render();
+ }
 }
 function onDialogueEvent(e,attempt){
  if(attempt!==dialogueAttempt)return;
@@ -776,15 +805,12 @@ async function startDialogue(){
   if(attempt!==dialogueAttempt)return;
   pc=new RTCPeerConnection();dialogueCall={pc,stream,channel:null};pendingDialogueStream=null;
   pc.ontrack=e=>{if(attempt===dialogueAttempt){remoteDialogueAudio.srcObject=e.streams[0];remoteDialogueAudio.play().then(()=>{if(attempt===dialogueAttempt)dialogueSoundBlocked=false}).catch(()=>{if(attempt!==dialogueAttempt)return;dialogueSoundBlocked=true;dialogueStatus='Браузер заблокировал звук. Нажми «Включить звук преподавателя».';render()})}};
-  pc.onconnectionstatechange=()=>{
-   if(attempt!==dialogueAttempt)return;
-   if(pc.connectionState==='failed'||pc.connectionState==='closed'){
-    endDialogue();dialogueError='Голосовое соединение прервано.';render();
-   }
-  };
+  pc.onconnectionstatechange=()=>watchDialogueConnection(pc,attempt);
+  pc.oniceconnectionstatechange=pc.onconnectionstatechange;
   for(const track of stream.getAudioTracks())pc.addTrack(track,stream);
   channel=pc.createDataChannel('oai-events');dialogueCall.channel=channel;
   channel.onmessage=e=>onDialogueEvent(e,attempt);
+  channel.onclose=()=>failDialogueConnection(attempt);
   channel.onopen=()=>{
    if(attempt!==dialogueAttempt)return;
    clearTimeout(dialogueConnectTimer);dialogueConnectTimer=null;
@@ -823,7 +849,7 @@ function enableDialogueAudio(){
 function toggleDialogueMic(){
  if(!dialogueCall)return;
  dialogueMuted=!dialogueMuted;
- dialogueCall.stream.getAudioTracks().forEach(track=>track.enabled=!dialogueMuted);
+ updateDialogueMicrophone();
  render();
 }
 function toggleOral(on){
@@ -858,7 +884,8 @@ function renderDialogue(){
    ['slow','Медленно'],['normal','Обычная']
   ]);
  }
- if(dialogueStatus)card.append(el('p','lead',dialogueStatus));
+ if(dialogueDisconnectTimer!==null)card.append(el('p','lead','Связь прервалась. Ждём восстановления соединения…'));
+ else if(dialogueStatus)card.append(el('p','lead',dialogueStatus));
  if(dialogueError)card.append(el('p','retry',dialogueError));
  if(dialogueCall){
   if(dialogueSoundBlocked)card.append(button('Включить звук преподавателя',enableDialogueAudio,'primary'));
