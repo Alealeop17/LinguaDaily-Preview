@@ -61,7 +61,7 @@ function el(t,cls,txt){const n=document.createElement(t);if(cls)n.className=cls;
 function button(txt,cb,cls=''){const n=el('button','btn '+cls,txt);n.type='button';n.addEventListener('click',cb);return n}
 function cancelAudio(){try{window.speechSynthesis?.cancel()}catch(e){}}
 function voice(locale){try{const x=window.speechSynthesis.getVoices();return x.find(v=>v.lang?.toLowerCase()===locale.toLowerCase())||x.find(v=>v.lang?.toLowerCase().startsWith(locale.slice(0,2)))||null;}catch(e){return null;}}
-function speak(txt,l,rate){cancelAudio();if(!window.speechSynthesis||!window.SpeechSynthesisUtterance){elid('status').textContent='Озвучка недоступна.';return}try{const u=new SpeechSynthesisUtterance(txt);u.lang=l;u.rate=l==='ru-RU'?rate:Math.max(0.48,Math.min(1.2,rate*(Number(chosenVoices.speed)||0.86)));const installed=window.speechSynthesis.getVoices();const chosen=installed.find(x=>(x.voiceURI||x.name)===(chosenVoices[l.startsWith('es')?'es':'en']||''));const v=chosen||voice(l);if(v)u.voice=v;window.speechSynthesis.speak(u)}catch(e){elid('status').textContent='Ошибка воспроизведения.'}}
+function speak(txt,l,rate){cancelAudio();if(!window.speechSynthesis||!window.SpeechSynthesisUtterance){elid('status').textContent='Озвучка недоступна.';return}try{const u=new SpeechSynthesisUtterance(txt);u.lang=l;u.rate=l==='ru-RU'?rate:Math.max(0.48,Math.min(1.2,rate*(Number(chosenVoices.speed)||1)));const installed=window.speechSynthesis.getVoices();const chosen=installed.find(x=>(x.voiceURI||x.name)===(chosenVoices[l.startsWith('es')?'es':'en']||''));const v=chosen||voice(l);if(v)u.voice=v;window.speechSynthesis.speak(u)}catch(e){elid('status').textContent='Ошибка воспроизведения.'}}
 function normalize(v){return String(v||'').normalize('NFC').trim().replace(/[’‘]/g,"'").replace(/\s+/g,' ').replace(/[.!?¡¿]+$/g,'').toLocaleLowerCase('en')}
 function variants(model,l){
  if(l!=='es')return [model];
@@ -95,12 +95,12 @@ function check(){const s=state(),t=task();if(s.checked||!t)return;const inp=elid
  else {if(!s.slots[slot]||s.slots[slot].task!==act.task)throw Error('Mismatched review');s.slots[slot].status=r.ok?'green':'red'}
  if(r.ok)s.queue=s.queue.filter(q=>q.slot!==slot);
  else{const q=s.queue.find(q=>q.slot===slot);if(q)q.due=s.turns+3;else s.queue.push({task:act.task,slot,due:s.turns+3});s.errors++}
- s.checked=true;s.last={ok:r.ok,slot};persist();render();speak(r.ok?s.draft:t[1],locale(),lang==='es'?0.64:0.68);}
+ s.checked=true;s.last={ok:r.ok,slot};persist();render();speak(r.ok?s.draft:t[1],locale(),lang==='es'?0.9:0.95);}
 function next(){const s=state();if(!s.checked)return;cancelAudio();s.draft='';s.checked=false;s.last=null;s.active=null;showPrompt=false;persist();render()}
 function setPhase(phase){cancelAudio();state().phase=phase;showPrompt=false;showForms=false;quickRef=null;oralMode=false;persist();render()}
 function restart(){cancelAudio();saved[lang][idx]=initial();persist();render()}
 function sectionHeading(label,number){const line=el('div','step');line.append(el('span','',label),el('span','',number));root.append(line)}
-function speaker(word,langCode,description){const b=el('button','sound-btn','▶');b.type='button';b.setAttribute('aria-label','Послушать: '+(description||word));b.addEventListener('click',()=>speak(word,langCode,0.68));return b}
+function speaker(word,langCode,description){const b=el('button','sound-btn','▶');b.type='button';b.setAttribute('aria-label','Послушать: '+(description||word));b.addEventListener('click',()=>speak(word,langCode,langCode.toLowerCase().startsWith('es')?0.9:0.95));return b}
 function vocabList(groups){const scroll=el('div','vocab-scroll');for(const [title,words] of groups){scroll.append(el('div','group-label',title));
  for(const [foreign,ru] of words){const row=el('div','vocab-row');const w=el('span','vocab-word',foreign);w.lang=lang;row.append(w,el('span','vocab-meaning',ru),speaker(foreign,locale()));scroll.append(row)}}
  return scroll}
@@ -144,7 +144,7 @@ function renderPractice(){
  card.append(input);
  if(s.checked){const answer=assess(s.draft,t[1],lang),fb=el('div','feedback'+(answer.ok?' good':''));fb.append(el('strong','',answer.ok?'Правильно!':'Ошибка записана.'),el('span','',answer.why),el('div','foreign',t[1]));
  if(!answer.ok)fb.append(el('div','retry','Предложение вернётся позже.'));
- const listen=button('▶ Слушать правильный ответ',()=>speak(t[1],locale(),lang==='es'?0.64:0.68));listen.className='minilink';fb.append(listen);card.append(fb)}
+ const listen=button('▶ Слушать правильный ответ',()=>speak(t[1],locale(),lang==='es'?0.9:0.95));listen.className='minilink';fb.append(listen);card.append(fb)}
  root.append(card);
  root.append(button(s.checked?'Следующее предложение →':'Проверить',s.checked?next:check,'primary'));
  const row=el('div','controls');
@@ -199,7 +199,7 @@ function showQuickReference(){
   speed.addEventListener('change',()=>{chosenVoices.speed=Number(speed.value);saveVoices()});
   sheet.append(speed);
   const example=lang==='es'?'Quiero aprender español.':'I want to learn English.';
-  sheet.append(button('▶ Послушать пример',()=>speak(example,locale(),0.58),'primary'));
+  sheet.append(button('▶ Послушать пример',()=>speak(example,locale(),0.9),'primary'));
   sheet.append(el('p','note','Это голоса iOS. Новая нейросетевая озвучка пока не подключена.'));
  }
  backdrop.addEventListener('click',e=>{if(e.target===backdrop){quickRef=null;render()}});
@@ -238,7 +238,7 @@ function renderOral(){
   const note=el('div','feedback'+(r?.ok?' good':''));note.append(el('strong','',r?.ok?'Распознано верно':'Сравни распознанную фразу с образцом'));
   note.append(el('div','','Safari распознал: '+heardResult),el('div','foreign',task[1]));
   note.append(el('p','note','Распознавание может ошибаться. Эта проверка показывает совпадение слов, но не оценивает акцент.'));
-  card.append(note);card.append(button('▶ Правильное произношение',()=>speak(task[1],locale(),0.58)));
+  card.append(note);card.append(button('▶ Правильное произношение',()=>speak(task[1],locale(),0.9)));
   card.append(button('Следующая фраза →',nextOral,'primary'));
  }
  if(oralError)card.append(el('p','retry',oralError));
