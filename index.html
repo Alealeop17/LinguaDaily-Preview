@@ -59,9 +59,34 @@ const locale=()=>lang==='es'?'es-ES':'en-GB';
 function persist(){saved.lang=lang;saved.lesson=idx;try{localStorage.setItem(KEY,JSON.stringify(saved))}catch(e){elid('status').textContent='Не удалось сохранить ответы в браузере.'}}
 function el(t,cls,txt){const n=document.createElement(t);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n}
 function button(txt,cb,cls=''){const n=el('button','btn '+cls,txt);n.type='button';n.addEventListener('click',cb);return n}
-function cancelAudio(){try{window.speechSynthesis?.cancel()}catch(e){}}
-function voice(locale){try{const x=window.speechSynthesis.getVoices();return x.find(v=>v.lang?.toLowerCase()===locale.toLowerCase())||x.find(v=>v.lang?.toLowerCase().startsWith(locale.slice(0,2)))||null;}catch(e){return null;}}
-function speak(txt,l,rate){cancelAudio();if(!window.speechSynthesis||!window.SpeechSynthesisUtterance){elid('status').textContent='Озвучка недоступна.';return}try{const u=new SpeechSynthesisUtterance(txt);u.lang=l;u.rate=l==='ru-RU'?rate:Math.max(0.48,Math.min(1.2,rate*(Number(chosenVoices.speed)||1)));const installed=window.speechSynthesis.getVoices();const chosen=installed.find(x=>(x.voiceURI||x.name)===(chosenVoices[l.startsWith('es')?'es':'en']||''));const v=chosen||voice(l);if(v)u.voice=v;window.speechSynthesis.speak(u)}catch(e){elid('status').textContent='Ошибка воспроизведения.'}}
+const TTS_API_URL='https://lingua-daily-voice-api.onrender.com';
+let currentAudio=null,audioRequest=0;
+const spokenCache=new Map();
+function cancelAudio(){audioRequest++;if(currentAudio){try{currentAudio.pause();currentAudio.currentTime=0}catch(e){}currentAudio=null}}
+async function speak(txt,l,rate=0.95){
+ cancelAudio();const requestId=audioRequest;
+ const langCode=l==='ru-RU'?'ru':l.toLowerCase().startsWith('es')?'es':'en';
+ const cacheKey=langCode+'|'+rate+'|'+txt;
+ try{
+  let audioContent=spokenCache.get(cacheKey);
+  if(!audioContent){
+   const response=await fetch(TTS_API_URL+'/api/tts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({lang:langCode,text:txt,rate:Number(rate)||0.95})});
+   if(!response.ok){
+    if(response.status===503)throw new Error('Сервис Google Cloud ещё не настроен.');
+    if(response.status===429)throw new Error('Достигнут лимит озвучки. Попробуй позже.');
+    throw new Error('Не удалось получить аудио от Google Cloud.');
+   }
+   const data=await response.json();
+   if(typeof data.audioContent!=='string')throw new Error('В ответе сервиса нет аудио.');
+   audioContent=data.audioContent;spokenCache.set(cacheKey,audioContent);
+   if(spokenCache.size>100)spokenCache.delete(spokenCache.keys().next().value);
+  }
+  if(requestId!==audioRequest)return;
+  const player=new Audio('data:audio/mpeg;base64,'+audioContent);currentAudio=player;
+  player.onended=()=>{if(currentAudio===player)currentAudio=null};
+  await player.play();
+ }catch(e){if(requestId===audioRequest)elid('status').textContent=e.message||'Ошибка озвучки.'}
+}
 function normalize(v){return String(v||'').normalize('NFC').trim().replace(/[’‘]/g,"'").replace(/\s+/g,' ').replace(/[.!?¡¿]+$/g,'').toLocaleLowerCase('en')}
 function variants(model,l){
  if(l!=='es')return [model];
@@ -88,7 +113,7 @@ function ensureActive(){const s=state();if(s.phase!=='practice'||s.active)return
  else throw Error('Review queue inconsistent');persist();}
 function task(){ensureActive();return state().active?cur().tasks[state().active.task]:null;}
 function count(s){return s.slots.filter(x=>x.status==='green').length;}
-function sayPrompt(){const t=task();if(!t)return;let phrase=t[0]+(t[3]?' '+t[3].charAt(0).toUpperCase()+t[3].slice(1)+'.':'');speak(phrase,'ru-RU',0.68)}
+function sayPrompt(){const t=task();if(!t)return;let phrase=t[0]+(t[3]?' '+t[3].charAt(0).toUpperCase()+t[3].slice(1)+'.':'');speak(phrase,'ru-RU',0.95)}
 function check(){const s=state(),t=task();if(s.checked||!t)return;const inp=elid('answer');if(inp)s.draft=inp.value.slice(0,500);if(!s.draft.trim()){elid('status').textContent='Напиши перевод.';return}
  const r=assess(s.draft,t[1],lang),act=s.active;s.turns++;let slot=act.slot;
  if(!act.review){slot=s.slots.length;s.slots.push({task:act.task,status:r.ok?'green':'red'})}
@@ -160,12 +185,12 @@ elid('pick-lesson').addEventListener('change',()=>switchLesson(Number(elid('pick
 document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelAudio()});window.addEventListener('pagehide',cancelAudio);
 
 // Speech practice is independent from written one-hundred-bar mastery.
-const VOICE_SETTINGS_KEY='lingua-daily-voice-choice-v1',ORAL_KEY='lingua-daily-oral-v1';
-let chosenVoices={},oralSaved={es:[0,0],en:[0,0]};
-try{chosenVoices=JSON.parse(localStorage.getItem(VOICE_SETTINGS_KEY)||'{}')||{}}catch(e){}
+const ORAL_KEY='lingua-daily-oral-v1';
+let oralSaved={es:[0,0],en:[0,0]};
+
 try{const x=JSON.parse(localStorage.getItem(ORAL_KEY)||'null');if(x&&['es','en'].every(k=>Array.isArray(x[k])&&x[k].length===2&&x[k].every(n=>Number.isInteger(n)&&n>=0&&n<=100000)))oralSaved=x;}catch(e){}
 function saveOral(){try{localStorage.setItem(ORAL_KEY,JSON.stringify(oralSaved))}catch(e){}}
-function saveVoices(){try{localStorage.setItem(VOICE_SETTINGS_KEY,JSON.stringify(chosenVoices))}catch(e){}}
+
 function toggleQuick(which){quickRef=quickRef===which?null:which;stopRecognition();cancelAudio();render()}
 function showQuickReference(){
  const backdrop=el('div','sheet-overlay'),sheet=el('section','sheet');
@@ -184,23 +209,9 @@ function showQuickReference(){
    row.append(el('span','vocab-word',foreign),el('span','vocab-meaning',ru),speaker(form,locale(),form));list.append(row)});
   sheet.append(list);
  }else if(quickRef==='audio'){
-  sheet.append(el('p','note','Выбери установленный голос. Качество и доступные варианты зависят от iPhone.'));
-  const select=el('select','voice-picker');select.setAttribute('aria-label','Выбор голоса');
-  const voices=window.speechSynthesis?.getVoices?.().filter(v=>v.lang?.toLowerCase().startsWith(lang))||[];
-  if(!voices.length)select.append(new Option('Голос устройства по умолчанию',''));
-  else {const def=el('option','','Автоматический голос');def.value='';select.append(def);
-   voices.forEach(v=>{const opt=el('option','',v.name+' · '+v.lang);opt.value=v.voiceURI||v.name;select.append(opt)})}
-  select.value=chosenVoices[lang]||'';
-  select.addEventListener('change',()=>{chosenVoices[lang]=select.value;saveVoices()});
-  sheet.append(select);
-  const speed=el('select','voice-picker');speed.setAttribute('aria-label','Скорость иностранной речи');
-  [['0.75','Очень медленно'],['0.86','Медленно'],['1','Обычно']].forEach(([value,label])=>{const o=el('option','',label);o.value=value;speed.append(o)});
-  speed.value=String(chosenVoices.speed||0.86);
-  speed.addEventListener('change',()=>{chosenVoices.speed=Number(speed.value);saveVoices()});
-  sheet.append(speed);
-  const example=lang==='es'?'Quiero aprender español.':'I want to learn English.';
-  sheet.append(button('▶ Послушать пример',()=>speak(example,locale(),0.9),'primary'));
-  sheet.append(el('p','note','Это голоса iOS. Новая нейросетевая озвучка пока не подключена.'));
+  sheet.append(el('p','note','Для озвучки используется Google Cloud Chirp 3 HD: русский и испанский голос выбраны отдельно. Скорость близка к обычной речи.'));
+  sheet.append(button('▶ Пример на русском',()=>speak('Ты хочешь купить интересную книгу и читать дома.','ru-RU',0.95),'primary'));
+  sheet.append(button('▶ Пример на испанском',()=>speak('Tú quieres comprar un libro interesante y leer en casa.',locale(),0.95),'primary'));
  }
  backdrop.addEventListener('click',e=>{if(e.target===backdrop){quickRef=null;render()}});
  backdrop.append(sheet);root.append(backdrop);
@@ -232,7 +243,7 @@ function renderOral(){
  root.append(el('h1','','Скажи перевод вслух'));
  root.append(el('p','lead','Послушай задание на русском и ответь по-'+(lang==='es'?'испански':'английски')+'.'));
  const card=el('div','panel'),prompt=el('button','audio-question','▶ Слушать фразу по-русски');
- prompt.type='button';prompt.addEventListener('click',()=>speak(task[0]+(task[3]?' '+task[3]+'.':''),'ru-RU',0.68));card.append(prompt);
+ prompt.type='button';prompt.addEventListener('click',()=>speak(task[0]+(task[3]?' '+task[3]+'.':''),'ru-RU',0.95));card.append(prompt);
  const mic=el('button','mic-button',hearing?'Слушаю… нажми для остановки':'🎙 Ответить голосом');mic.type='button';mic.addEventListener('click',()=>{if(hearing){stopRecognition();render()}else startListening()});card.append(mic);
  if(heardResult){
   const note=el('div','feedback'+(r?.ok?' good':''));note.append(el('strong','',r?.ok?'Распознано верно':'Сравни распознанную фразу с образцом'));
