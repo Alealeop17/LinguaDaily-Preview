@@ -8,6 +8,11 @@ const allowedOrigin = process.env.ALLOWED_ORIGIN || "https://lingua-daily-iphone
 const maxBody = 3000;
 const maxTokensPerHour = 8;
 const recentSessions = new Map();
+const ttsRequests = new Map();
+const ttsCache = new Map();
+const ttsDailyChars = new Map();
+const maxTtsRequestsPerHour = 120;
+const maxTtsCharsPerDay = 15000;
 const badAttempts = new Map();
 const now = () => Date.now();
 
@@ -40,6 +45,15 @@ function limit(map, id, windowMs, allowed) {
   const hits = (map.get(id) || []).filter(ts => ts > now() - windowMs);
   if (hits.length >= allowed) { map.set(id, hits); return false; }
   hits.push(now()); map.set(id, hits); return true;
+}
+
+function ttsVoice(lang) {
+  const voices = {
+    ru: { languageCode: "ru-RU", name: "ru-RU-Chirp3-HD-Aoede" },
+    es: { languageCode: "es-ES", name: "es-ES-Chirp3-HD-Aoede" },
+    en: { languageCode: "en-GB", name: "en-GB-Chirp3-HD-Aoede" }
+  };
+  return voices[lang] || null;
 }
 
 function buildInstructions(lang, lessonIndex, errors = []) {
@@ -106,7 +120,45 @@ export function makeHandler(opts = {}) {
       if (origin !== allowedOrigin) return json(res, 403, { error: "origin_denied" });
       res.writeHead(204); res.end(); return;
     }
-    if (req.url === "/health" && req.method === "GET") return json(res, 200, { ok: true, configured: Boolean(getEnv().OPENAI_API_KEY && getEnv().PREVIEW_ACCESS_CODE) });
+    if (req.url === "/health" && req.method === "GET") return json(res, 200, { ok: true, ttsConfigured: Boolean(getEnv().GOOGLE_TTS_API_KEY), realtimeConfigured: Boolean(getEnv().OPENAI_API_KEY && getEnv().PREVIEW_ACCESS_CODE) });
+    if (req.url === "/api/tts" && req.method === "POST") {
+      if (origin !== allowedOrigin) return json(res, 403, { error: "origin_denied" });
+      const { GOOGLE_TTS_API_KEY } = getEnv();
+      if (!GOOGLE_TTS_API_KEY) return json(res, 503, { error: "tts_not_configured" });
+      const client = req.socket.remoteAddress || "unknown";
+      if (!limit(ttsRequests, "tts:" + client, 60 * 60_000, maxTtsRequestsPerHour)) return json(res, 429, { error: "tts_rate_limit" });
+      let body;
+      try { body = await jsonBody(req); } catch(e) { return json(res, e.status || 400, { error: "invalid_body" }); }
+      if (!["ru", "es", "en"].includes(body.lang) || typeof body.text !== "string") return json(res, 400, { error: "invalid_request" });
+      const text = body.text.trim();
+      if (!text || text.length > 700) return json(res, 400, { error: "invalid_text" });
+      const voice = ttsVoice(body.lang);
+      const rate = Number.isFinite(Number(body.rate)) ? Math.max(0.7, Math.min(1.1, Number(body.rate))) : 0.95;
+      const cacheKey = createHash("sha256").update(voice.name + "\n" + rate + "\n" + text).digest("hex");
+      const cached = ttsCache.get(cacheKey);
+      if (cached) return json(res, 200, { audioContent: cached, contentType: "audio/mpeg", cached: true });
+      const day = new Date().toISOString().slice(0, 10);
+      const used = ttsDailyChars.get(day) || 0;
+      if (used + text.length > maxTtsCharsPerDay) return json(res, 429, { error: "tts_daily_limit" });
+      ttsDailyChars.set(day, used + text.length);
+      try {
+        const response = await upstreamFetch("https://texttospeech.googleapis.com/v1/text:synthesize?key=" + encodeURIComponent(GOOGLE_TTS_API_KEY), {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            input: { text },
+            voice,
+            audioConfig: { audioEncoding: "MP3", speakingRate: rate }
+          }),
+          signal: AbortSignal.timeout(12000)
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok || typeof data.audioContent !== "string") return json(res, 502, { error: "google_tts_failed" });
+        if (ttsCache.size >= 300) ttsCache.delete(ttsCache.keys().next().value);
+        ttsCache.set(cacheKey, data.audioContent);
+        return json(res, 200, { audioContent: data.audioContent, contentType: "audio/mpeg", cached: false });
+      } catch { return json(res, 502, { error: "google_tts_unreachable" }); }
+    }
     if (req.url !== "/api/realtime/token" || req.method !== "POST") return json(res, 404, { error: "not_found" });
     if (origin !== allowedOrigin) return json(res, 403, { error: "origin_denied" });
 
